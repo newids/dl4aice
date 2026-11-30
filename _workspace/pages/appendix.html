@@ -251,7 +251,7 @@ model = Model(inputs=inputs, outputs=outputs)        # ⑥ 처음과 끝을 묶�
 <div class="table-scroll" role="region" tabindex="0" aria-label="E. 딥러닝 모델 구성 — 바뀌는 자리와 값">
 <table class="v2-ap-table">
 <thead><tr><th>바뀌는 자리</th><th>넣을 값</th></tr></thead>
-<tbody><tr><th scope="row">출력층 — 이진분류</th><td><code>Dense(1, activation='sigmoid')</code></td></tr><tr><th scope="row">출력층 — 다중분류</th><td><code>Dense(클래스 수, activation='softmax')</code></td></tr><tr><th scope="row">출력층 — 회귀</th><td><code>Dense(1)</code> — 활성화 함수 없음</td></tr><tr><th scope="row">은닉층 노드 수, Dropout 비율</th><td>지문의 숫자 그대로</td></tr></tbody>
+<tbody><tr><th scope="row">리스트 표기</th><td><code>model = Sequential([Input(shape=(n,)), Dense(64, activation='relu'), Dense(1, activation='sigmoid')])</code> — <code>add</code>로 쌓은 것과 같은 모델. 층은 <code>[ ]</code> 안에 쉼표로 나열</td></tr><tr><th scope="row">출력층 — 이진분류</th><td><code>Dense(1, activation='sigmoid')</code></td></tr><tr><th scope="row">출력층 — 다중분류</th><td><code>Dense(클래스 수, activation='softmax')</code></td></tr><tr><th scope="row">출력층 — 회귀</th><td><code>Dense(1)</code> — 활성화 함수 없음</td></tr><tr><th scope="row">은닉층 노드 수, Dropout 비율</th><td>지문의 숫자 그대로</td></tr></tbody>
 </table>
 </div>
 <p class="v2-ap-fixed"><strong>고정</strong> 입력은 <code>Input(shape=(특성 수,))</code>이며 쉼표를 빼면 안 됩니다. 은닉층 활성화 함수는 <code>'relu'</code>입니다. 문제 유형이 바뀌어도 고치는 곳은 출력층 한 줄입니다.</p>

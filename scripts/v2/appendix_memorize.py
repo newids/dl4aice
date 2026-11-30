@@ -180,6 +180,7 @@ x = Dense(32, activation='relu')(x)                  # ④
 outputs = Dense(1, activation='sigmoid')(x)          # ⑤ 출력층
 model = Model(inputs=inputs, outputs=outputs)        # ⑥ 처음과 끝을 묶음""",
         "values": [
+            ("리스트 표기", "<code>model = Sequential([Input(shape=(n,)), Dense(64, activation='relu'), Dense(1, activation='sigmoid')])</code> — <code>add</code>로 쌓은 것과 같은 모델. 층은 <code>[ ]</code> 안에 쉼표로 나열"),
             ("출력층 — 이진분류", "<code>Dense(1, activation='sigmoid')</code>"),
             ("출력층 — 다중분류", "<code>Dense(클래스 수, activation='softmax')</code>"),
             ("출력층 — 회귀", "<code>Dense(1)</code> — 활성화 함수 없음"),
