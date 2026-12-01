@@ -2788,6 +2788,19 @@ html.v2-ob-lock body { padding-right: var(--v2-ob-sbw, 0px); }
 @media (prefers-reduced-motion: reduce) { .bar__fill, .pulse { transition: none; } }
 
 /* ==========================================================================
+   59. Dropout 직접 보기 (Ch06 6.3) — 58-neuron.css 의 .v2-neuron 규칙을 함께 쓴다
+   ========================================================================== */
+.page-body .v2-dropout .dp-nodes { display: grid; grid-template-columns: repeat(16, minmax(0, 1fr)); gap: 0.3rem; max-width: 34rem; }
+.page-body .v2-dropout .dp-node {
+  aspect-ratio: 1; border-radius: 50%;
+  background: var(--nr-signal); border: 1px solid var(--nr-signal);
+  transition: background 120ms ease-out, opacity 120ms ease-out;
+}
+.page-body .v2-dropout .dp-node.is-off { background: transparent; border: 1px dashed var(--nr-muted); opacity: 0.7; }
+@media (max-width: 560px) { .page-body .v2-dropout .dp-nodes { grid-template-columns: repeat(8, minmax(0, 1fr)); max-width: 16rem; } }
+@media (prefers-reduced-motion: reduce) { .page-body .v2-dropout .dp-node { transition: none; } }
+
+/* ==========================================================================
    60. 표지 대시보드 · 실전 도구 카드 · v1 지면판 접힘 · 공용 페이지 보정
    ========================================================================== */
 
@@ -2891,6 +2904,10 @@ html.v2-ob-lock body { padding-right: var(--v2-ob-sbw, 0px); }
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
+
+.v2-dash-row__count--link { color: var(--primary); text-decoration: underline; text-underline-offset: 2px; }
+.v2-dash-row__count--link:hover { text-decoration-thickness: 2px; }
+.v2-dash-row__count--link:focus-visible { outline: 2px solid var(--v2-focus); outline-offset: 2px; }
 
 /* 모의고사 행: 챕터 행과 같은 격자를 쓴다 */
 .v2-dash-row--mock .v2-dash-row__label { color: var(--accent); }

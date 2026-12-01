@@ -1,0 +1,50 @@
+<div class="v2-neuron v2-dropout" data-v2-dropout>
+<section aria-labelledby="dp-title">
+  <h3 id="dp-title">직접 보기: Dropout 비율을 바꿔 같은 데이터로 학습하기</h3>
+  <p>두 신경망은 층 수와 노드 수(은닉층 2개, 각 32노드)가 같고 시작 가중치도 같습니다. 학습 데이터 60건도 같습니다. 다른 점은 오른쪽 신경망만 학습 중에 은닉층 노드를 끈다는 것뿐입니다. 학습 데이터에는 반대쪽 무리에 섞여 있는 점이 6건 있습니다. 측정 오류처럼 우연히 생긴 점이라고 생각하면 됩니다.</p>
+  <div class="panel">
+    <div class="row">
+      <label for="dp-rate" style="display:inline-flex;align-items:center;gap:.5rem;font-size:.92rem;color:var(--nr-soft)">오른쪽 신경망의 Dropout 비율
+        <input id="dp-rate" type="range" min="0.1" max="0.7" step="0.1" value="0.4" style="width:10rem"><output id="dp-rate-out" style="font-family:var(--nr-mono);color:var(--nr-fg)">0.4</output></label>
+      <button class="btn btn--main" type="button" id="dp-run">둘 다 학습 시작</button>
+      <button class="btn" type="button" id="dp-reset">처음부터 다시</button>
+      <span id="dp-epoch" style="font-family:var(--nr-mono);font-size:.9rem;color:var(--nr-soft)">epoch 0 / 300</span>
+    </div>
+    <div class="duo">
+      <div>
+        <p class="duo__cap"><strong>Dropout 없음</strong><span id="dp-cap-off">검증 정확도 0%</span></p>
+        <canvas id="dp-off" width="560" height="560" role="img" aria-label="Dropout 없이 학습한 신경망의 경계선"></canvas>
+        <div class="stats" style="margin-top:.5rem">
+          <div class="stat"><span>학습 손실</span><strong id="dp-off-tr">0.000</strong></div>
+          <div class="stat"><span>검증 손실</span><strong id="dp-off-va">0.000</strong></div>
+          <div class="stat"><span>두 손실의 차이</span><strong id="dp-off-gap">0.000</strong></div>
+        </div>
+        <canvas id="dp-off-loss" width="560" height="240" style="margin-top:.5rem" role="img" aria-label="Dropout 없이 학습한 신경망의 학습 손실과 검증 손실 곡선"></canvas>
+      </div>
+      <div>
+        <p class="duo__cap"><strong id="dp-on-name">Dropout 0.4</strong><span id="dp-cap-on">검증 정확도 0%</span></p>
+        <canvas id="dp-on" width="560" height="560" role="img" aria-label="Dropout을 넣어 학습한 신경망의 경계선"></canvas>
+        <div class="stats" style="margin-top:.5rem">
+          <div class="stat"><span>학습 손실</span><strong id="dp-on-tr">0.000</strong></div>
+          <div class="stat"><span>검증 손실</span><strong id="dp-on-va">0.000</strong></div>
+          <div class="stat"><span>두 손실의 차이</span><strong id="dp-on-gap">0.000</strong></div>
+        </div>
+        <canvas id="dp-on-loss" width="560" height="240" style="margin-top:.5rem" role="img" aria-label="Dropout을 넣어 학습한 신경망의 학습 손실과 검증 손실 곡선"></canvas>
+      </div>
+    </div>
+    <div class="legend">
+      <span><i class="dot" style="background:var(--nr-neg)"></i>정답 1</span>
+      <span><i class="dot" style="background:var(--nr-pos)"></i>정답 0</span>
+      <span>굵은 테두리 점: 반대쪽 무리에 섞인 학습 데이터 6건</span>
+      <span>바탕색: 신경망이 그 자리를 1로 보는지(분홍) 0으로 보는지(청록)</span>
+      <span>굵은 선: 출력이 0.5인 경계</span>
+      <span>손실 그래프의 점선: 학습 손실, 실선: 검증 손실</span>
+    </div>
+    <h4>오른쪽 신경망의 첫째 은닉층 32노드</h4>
+    <div class="dp-nodes" id="dp-nodes" role="img" aria-label="이번 step에서 켜진 노드와 꺼진 노드"></div>
+    <p class="note" id="dp-nodes-msg" aria-live="off">학습을 시작하면 step마다 꺼지는 노드가 바뀝니다.</p>
+    <p class="note" id="dp-msg" aria-live="polite">학습을 시작하면 왼쪽은 경계선이 섞여 있는 점 하나하나를 감싸는 모양으로 바뀌고 검증 손실이 다시 올라갑니다. 오른쪽은 경계선이 완만하게 남고 검증 손실이 덜 오릅니다.</p>
+    <p class="note">경계선과 손실은 모든 노드를 켠 상태로 계산합니다. 노드를 끄는 것은 학습할 때뿐이고, 예측할 때는 32개를 모두 씁니다. 검증 데이터 300건은 학습에 쓰지 않은 데이터이며 그림에는 표시하지 않았습니다.</p>
+  </div>
+</section>
+</div>

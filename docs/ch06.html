@@ -422,8 +422,96 @@ plot_history(history, 'no dropout')
 </svg></div><figcaption><span class="diagram__num">그림 6-3</span><span class="diagram__caption">Dropout이 학습 중 뉴런을 끄는 방식</span></figcaption></figure>
 <p>Ch04에서는 <code>Dropout(0.3)</code>을 <strong>어디에 넣는지</strong>(은닉층 <code>Dense</code> 뒤)만 다뤘습니다. 여기서는 그 층이 실제로 무슨 일을 하는지 봅니다.</p>
 <p><code>Dropout(0.3)</code>은 <strong>학습 중 매 step마다 그 층 노드의 30%를 무작위로 골라 임시로 끄는</strong> 층입니다. 도해 왼쪽처럼 꺼진 노드는 그 step 동안 출력이 0이 되고, 연결된 가중치도 갱신되지 않습니다. 꺼지는 노드는 매 step마다 달라집니다. 특정 노드가 영구히 삭제되는 것이 아닙니다.</p>
-<p>이렇게 하면 왜 과적합이 줄어들까요. 노드 몇 개가 수시로 사라지므로, 모델은 <strong>어느 한 노드에만 의존할 수 없습니다.</strong> 여러 노드가 조금씩 나눠서 계산에 참여하도록 학습되고, 그 결과 경계선이 6.1 도해의 오른쪽처럼 구불구불해지기 어려워집니다.</p>
-<p>그리고 도해 오른쪽이 핵심입니다. <strong>예측할 때는 아무 노드도 끄지 않습니다.</strong> <code>predict()</code>나 <code>evaluate()</code>를 부르면 Dropout 층은 자동으로 노드를 끄지 않는 모드가 되어 모든 노드의 값을 그대로 다음 층에 넘깁니다. 예측값이 호출할 때마다 달라지면 곤란하기 때문입니다.</p>
+<h3 id="이렇게-하면-왜-과적합이-줄어드는가">이렇게 하면 왜 과적합이 줄어드는가</h3>
+<p><strong>노드 하나에 의존하는 경우부터 봅니다.</strong> 학습 데이터에는 전체 경향과 어긋나는 점이 섞여 있습니다. 측정 오류나 우연 때문에 반대쪽 무리 안에 찍힌 점 같은 것입니다. Dropout이 없으면 모델은 이런 점까지 맞히는 쪽으로 학습됩니다. 가장 빨리 맞히는 방법은 은닉 노드 하나가 그 점 주변에서만 큰 값을 내고, 다음 층이 그 노드에 큰 가중치를 주는 것입니다. 이렇게 되면 그 점의 예측은 사실상 노드 하나가 정합니다. 학습 손실은 줄지만 경계선은 그 점 하나를 둘러싸는 모양이 되고, 같은 자리에 들어오는 새 데이터는 틀리게 됩니다.</p>
+<p><strong>Dropout을 켜면 그 노드가 꺼지는 step이 생깁니다.</strong> <code>Dropout(0.3)</code>이면 어느 노드든 step마다 30%의 확률로 꺼집니다. 그 노드가 꺼진 step에서는 그 점의 예측이 틀리므로 손실이 커집니다. 꺼진 노드의 가중치는 그 step에 고쳐지지 않으므로, 커진 손실을 줄이는 수정은 <strong>켜져 있는 다른 노드들</strong>에 돌아갑니다. 이런 step이 되풀이되면 예측이 노드 하나에 실리지 않고 여러 노드에 조금씩 나뉩니다.</p>
+<p><strong>여러 노드에 나뉘면 우연한 점보다 전체 경향이 남습니다.</strong> 많은 점에 공통으로 나타나는 경향은 여러 노드가 함께 담기 쉽습니다. 어느 노드가 꺼져도 나머지가 같은 경향을 담고 있으면 손실이 크게 늘지 않기 때문입니다. 반대로 점 하나만 맞히는 계산은 특정 노드 몇 개가 동시에 켜져 있어야 성립하는데, 그 조합은 step마다 깨집니다. 그래서 점 하나를 둘러싸는 좁은 구역은 유지되기 어렵고, 경계선은 6.1 도해의 오른쪽처럼 구불구불해지는 대신 완만하게 남습니다.</p>
+<p>아래 그림에서 직접 확인합니다. 왼쪽은 Dropout 없이, 오른쪽은 Dropout을 넣어 같은 데이터로 학습합니다.</p>
+<div class="v2-neuron v2-dropout" data-v2-dropout>
+<section aria-labelledby="dp-title">
+  <h3 id="dp-title">직접 보기: Dropout 비율을 바꿔 같은 데이터로 학습하기</h3>
+  <p>두 신경망은 층 수와 노드 수(은닉층 2개, 각 32노드)가 같고 시작 가중치도 같습니다. 학습 데이터 60건도 같습니다. 다른 점은 오른쪽 신경망만 학습 중에 은닉층 노드를 끈다는 것뿐입니다. 학습 데이터에는 반대쪽 무리에 섞여 있는 점이 6건 있습니다. 측정 오류처럼 우연히 생긴 점이라고 생각하면 됩니다.</p>
+  <div class="panel">
+    <div class="row">
+      <label for="dp-rate" style="display:inline-flex;align-items:center;gap:.5rem;font-size:.92rem;color:var(--nr-soft)">오른쪽 신경망의 Dropout 비율
+        <input id="dp-rate" type="range" min="0.1" max="0.7" step="0.1" value="0.4" style="width:10rem"><output id="dp-rate-out" style="font-family:var(--nr-mono);color:var(--nr-fg)">0.4</output></label>
+      <button class="btn btn--main" type="button" id="dp-run">둘 다 학습 시작</button>
+      <button class="btn" type="button" id="dp-reset">처음부터 다시</button>
+      <span id="dp-epoch" style="font-family:var(--nr-mono);font-size:.9rem;color:var(--nr-soft)">epoch 0 / 300</span>
+    </div>
+    <div class="duo">
+      <div>
+        <p class="duo__cap"><strong>Dropout 없음</strong><span id="dp-cap-off">검증 정확도 0%</span></p>
+        <canvas id="dp-off" width="560" height="560" role="img" aria-label="Dropout 없이 학습한 신경망의 경계선"></canvas>
+        <div class="stats" style="margin-top:.5rem">
+          <div class="stat"><span>학습 손실</span><strong id="dp-off-tr">0.000</strong></div>
+          <div class="stat"><span>검증 손실</span><strong id="dp-off-va">0.000</strong></div>
+          <div class="stat"><span>두 손실의 차이</span><strong id="dp-off-gap">0.000</strong></div>
+        </div>
+        <canvas id="dp-off-loss" width="560" height="240" style="margin-top:.5rem" role="img" aria-label="Dropout 없이 학습한 신경망의 학습 손실과 검증 손실 곡선"></canvas>
+      </div>
+      <div>
+        <p class="duo__cap"><strong id="dp-on-name">Dropout 0.4</strong><span id="dp-cap-on">검증 정확도 0%</span></p>
+        <canvas id="dp-on" width="560" height="560" role="img" aria-label="Dropout을 넣어 학습한 신경망의 경계선"></canvas>
+        <div class="stats" style="margin-top:.5rem">
+          <div class="stat"><span>학습 손실</span><strong id="dp-on-tr">0.000</strong></div>
+          <div class="stat"><span>검증 손실</span><strong id="dp-on-va">0.000</strong></div>
+          <div class="stat"><span>두 손실의 차이</span><strong id="dp-on-gap">0.000</strong></div>
+        </div>
+        <canvas id="dp-on-loss" width="560" height="240" style="margin-top:.5rem" role="img" aria-label="Dropout을 넣어 학습한 신경망의 학습 손실과 검증 손실 곡선"></canvas>
+      </div>
+    </div>
+    <div class="legend">
+      <span><i class="dot" style="background:var(--nr-neg)"></i>정답 1</span>
+      <span><i class="dot" style="background:var(--nr-pos)"></i>정답 0</span>
+      <span>굵은 테두리 점: 반대쪽 무리에 섞인 학습 데이터 6건</span>
+      <span>바탕색: 신경망이 그 자리를 1로 보는지(분홍) 0으로 보는지(청록)</span>
+      <span>굵은 선: 출력이 0.5인 경계</span>
+      <span>손실 그래프의 점선: 학습 손실, 실선: 검증 손실</span>
+    </div>
+    <h4>오른쪽 신경망의 첫째 은닉층 32노드</h4>
+    <div class="dp-nodes" id="dp-nodes" role="img" aria-label="이번 step에서 켜진 노드와 꺼진 노드"></div>
+    <p class="note" id="dp-nodes-msg" aria-live="off">학습을 시작하면 step마다 꺼지는 노드가 바뀝니다.</p>
+    <p class="note" id="dp-msg" aria-live="polite">학습을 시작하면 왼쪽은 경계선이 섞여 있는 점 하나하나를 감싸는 모양으로 바뀌고 검증 손실이 다시 올라갑니다. 오른쪽은 경계선이 완만하게 남고 검증 손실이 덜 오릅니다.</p>
+    <p class="note">경계선과 손실은 모든 노드를 켠 상태로 계산합니다. 노드를 끄는 것은 학습할 때뿐이고, 예측할 때는 32개를 모두 씁니다. 검증 데이터 300건은 학습에 쓰지 않은 데이터이며 그림에는 표시하지 않았습니다.</p>
+  </div>
+</section>
+</div>
+<noscript><p class="v2-noscript">이 그림은 자바스크립트를 켜야 움직입니다. 같은 비교는 바로 아래의 Dropout 비율별 실행 결과에 있습니다.</p></noscript>
+<p>기본값(비율 0.4)으로 끝까지 학습하면 다음과 같이 됩니다. 브라우저에 따라 소수 셋째 자리는 조금 다를 수 있습니다.</p>
+<div class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th></th>
+<th>학습 손실</th>
+<th>검증 손실</th>
+<th>검증 정확도</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Dropout 없음</td>
+<td>약 0.04</td>
+<td>약 1.59</td>
+<td>77%</td>
+</tr>
+<tr>
+<td>Dropout 0.4</td>
+<td>약 0.29</td>
+<td>약 0.45</td>
+<td>86%</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>왼쪽:</strong> 학습 손실은 0에 가깝게 내려가지만 검증 손실은 epoch 3 무렵 0.41까지 내려갔다가 1.59로 올라갑니다. 경계선이 반대쪽 무리에 섞인 점들을 하나씩 감싸는 모양으로 바뀝니다.</li>
+<li><strong>오른쪽:</strong> 학습 손실은 0.29에서 더 내려가지 않습니다. 섞인 점까지 맞히지는 못한다는 뜻입니다. 대신 검증 손실이 0.45에 머물고 경계선이 완만합니다.</li>
+<li><strong>비율을 바꾸면:</strong> 0.1에서는 검증 손실이 약 0.66, 0.2에서는 약 0.57로 비율이 커질수록 낮아지다가 0.5 이후로는 0.43 안팎에서 더 줄지 않습니다. 학습 손실은 비율이 커질수록 계속 커집니다. 비율을 너무 크게 주면 학습 데이터의 경향 자체를 덜 배우게 됩니다.</li>
+</ul>
+<p>이 그림의 신경망과 데이터는 원리를 보이려고 작게 만든 예시입니다. 실제 Keras 모델로 비율을 바꿔 본 결과는 이 절 뒤쪽에 있습니다.</p>
+<h3 id="예측할-때는-모든-노드를-씁니다">예측할 때는 모든 노드를 씁니다</h3>
+<p>도해 오른쪽이 이 내용입니다. <strong>예측할 때는 아무 노드도 끄지 않습니다.</strong> <code>predict()</code>나 <code>evaluate()</code>를 부르면 Dropout 층은 자동으로 노드를 끄지 않는 모드가 되어 모든 노드의 값을 그대로 다음 층에 넘깁니다. 예측값이 호출할 때마다 달라지면 곤란하기 때문입니다. 위 그림의 경계선과 손실도 모든 노드를 켠 상태로 계산한 것입니다.</p>
+<p>학습할 때 일부만 켜고 예측할 때 전부 켜면 다음 층에 들어가는 값의 크기가 달라집니다. Keras는 이 차이를 학습 쪽에서 맞춥니다. 학습 중 켜져 있는 노드의 출력을 <code>1 / (1 - 비율)</code>배로 키워서, 평균 크기가 모든 노드를 켰을 때와 같아지게 합니다. 그래서 예측할 때는 따로 할 일이 없습니다.</p>
 <p><strong>같은 입력을 반복해 넣어 두 모드의 차이를 직접 확인하는 코드입니다.</strong></p>
 <pre><code class="language-python">from tensorflow.keras.layers import Dropout
 
@@ -1546,6 +1634,7 @@ restore_best_weights=True  중단= 11 best시점 val_loss=0.5587 마지막 val_l
 <script defer src="assets/js/code-blocks.js"></script>
 <script defer src="assets/js/grader-core.js"></script>
 <script defer src="assets/js/code-grader.js"></script>
+<script defer src="assets/js/dropout-demo.js"></script>
 <script defer src="assets/js/openbook-modal.js"></script>
 </body>
 </html>
