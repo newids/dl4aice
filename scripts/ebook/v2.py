@@ -130,7 +130,7 @@ def head_extra() -> str:
     return f'<link rel="stylesheet" href="{CSS_HREF}" />\n{THEME_BOOT}'
 
 
-def scripts(kind: str, *, arch: bool = False, neuron: bool = False) -> str:
+def scripts(kind: str, *, arch: bool = False, neuron: bool = False, dropout: bool = False) -> str:
     """페이지 종류별 defer 스크립트 묶음. kind: chapter | mock | index | appendix | plain"""
     data: list[str] = ["openbook_refs"]
     modules: list[str] = ["dl4aice-core", "motion", "code-blocks"]
@@ -143,6 +143,8 @@ def scripts(kind: str, *, arch: bool = False, neuron: bool = False) -> str:
             modules.append("arch-switcher")
         if neuron:
             modules.append("neuron")
+        if dropout:
+            modules.append("dropout-demo")
     elif kind == "mock":
         data.append("mock_exams_14q")
         modules += ["grader-core", "code-grader", "cbt-engine"]
@@ -188,6 +190,9 @@ def widget(kind: str, fields: list[str]) -> str:
         return arch_widget(fields)
     if kind == "neuron":
         return neuron_widget()
+    if kind == "dropout":
+        fragment = (ROOT / "_workspace" / "widgets" / "dropout.html").read_text(encoding="utf-8")
+        return fragment + _noscript("이 그림은 자바스크립트를 켜야 움직입니다. 같은 비교는 바로 아래의 Dropout 비율별 실행 결과에 있습니다.")
     return f'<div class="diagram__missing" role="alert"><strong>위젯 누락</strong><span>{html.escape(kind)}</span></div>'
 
 

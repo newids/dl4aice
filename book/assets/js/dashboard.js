@@ -37,12 +37,15 @@
       totalAll += stats.total;
       if (!next && stats.total && stats.done < stats.total) next = ch;
       return el("li", { class: "v2-dash-row" }, [
-        el("a", { class: "v2-dash-row__name", href: ch.href }, [
+        /* 제목은 챕터 맨 위로, 진도 숫자는 그 챕터의 실습 셀로 보낸다 */
+        el("a", { class: "v2-dash-row__name", href: String(ch.href).replace(/#.*$/, "") }, [
           el("span", { class: "v2-dash-row__label", text: ch.label }),
           el("span", { class: "v2-dash-row__title", text: ch.title })
         ]),
         bar(stats.percent, stats.percent === 100 ? "ok" : ""),
-        el("span", { class: "v2-dash-row__count", text: stats.total ? stats.done + " / " + stats.total : "준비 중" })
+        stats.total
+          ? el("a", { class: "v2-dash-row__count v2-dash-row__count--link", href: ch.href, "aria-label": ch.label + " 실습 셀 " + stats.done + " / " + stats.total + " 완료, 실습 셀로 이동", text: stats.done + " / " + stats.total })
+          : el("span", { class: "v2-dash-row__count", text: "준비 중" })
       ]);
     });
     var overall = totalAll ? Math.round((totalDone / totalAll) * 100) : 0;

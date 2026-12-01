@@ -1,0 +1,12 @@
+/* ==========================================================================
+   59. Dropout 직접 보기 (Ch06 6.3) — 58-neuron.css 의 .v2-neuron 규칙을 함께 쓴다
+   ========================================================================== */
+.page-body .v2-dropout .dp-nodes { display: grid; grid-template-columns: repeat(16, minmax(0, 1fr)); gap: 0.3rem; max-width: 34rem; }
+.page-body .v2-dropout .dp-node {
+  aspect-ratio: 1; border-radius: 50%;
+  background: var(--nr-signal); border: 1px solid var(--nr-signal);
+  transition: background 120ms ease-out, opacity 120ms ease-out;
+}
+.page-body .v2-dropout .dp-node.is-off { background: transparent; border: 1px dashed var(--nr-muted); opacity: 0.7; }
+@media (max-width: 560px) { .page-body .v2-dropout .dp-nodes { grid-template-columns: repeat(8, minmax(0, 1fr)); max-width: 16rem; } }
+@media (prefers-reduced-motion: reduce) { .page-body .v2-dropout .dp-node { transition: none; } }
