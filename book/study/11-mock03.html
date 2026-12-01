@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>11회차 — 모의고사 3회 리뷰 (회귀) — 스터디 발표 자료</title>
+<title>11회차 — 모의고사 3회 리뷰 (회귀, 공식 샘플 형식) — 스터디 발표 자료</title>
 <style>
 :root {
   color-scheme: light;
@@ -140,19 +140,19 @@ kbd { font-family: var(--mono); font-size: 0.9em; padding: 0.05em 0.4em; border:
 </head>
 <body data-minutes="36">
 <main class="deck" aria-live="polite">
-<section class="slide slide--title" data-title="11회차 — 모의고사 3회 리뷰 (회귀)" aria-label="1 / 26"><div class="slide__inner"><h1>11회차 — 모의고사 3회 리뷰 (회귀)</h1>
+<section class="slide slide--title" data-title="11회차 — 모의고사 3회 리뷰 (회귀, 공식 샘플 형식)" aria-label="1 / 29"><div class="slide__inner"><h1>11회차 — 모의고사 3회 리뷰 (회귀, 공식 샘플 형식)</h1>
 <ul>
 <li>범위: <a target="_blank" rel="noopener" href="https://newids.github.io/dl4aice/mock03.html">모의고사 3회</a> (스마트팩토리 에너지 소비량 예측, 14문항)</li>
-<li>발표 35분 안팎 + 질의응답 20분</li>
+<li>발표 36분 안팎 + 질의응답 20분</li>
 <li>사전 준비: 90분 타이머로 직접 풀고 점수와 틀린 문항을 기록해 옵니다</li>
 </ul></div></section>
-<section class="slide" data-title="오늘의 목표" aria-label="2 / 26"><div class="slide__inner"><h2>오늘의 목표</h2>
+<section class="slide" data-title="오늘의 목표" aria-label="2 / 29"><div class="slide__inner"><h2>오늘의 목표</h2>
 <ol>
-<li>연속형 타깃에서 달라지는 지점(출력층, 손실 함수, 평가지표, <code>stratify</code>, 예측 후처리)을 분류 회차와 비교해 정리합니다.</li>
-<li>채점 규칙이 문항마다 무엇을 보는지 알고, 본인이 감점된 이유를 찾습니다.</li>
-<li>세 회차를 마친 시점에서 본인의 약한 파트를 확인하고 남은 기간의 계획을 세웁니다.</li>
+<li>연속형 타깃에서 달라지는 부분(<code>stratify</code> 미사용, 출력층 <code>Dense(1)</code>, 손실 <code>mse</code>, 지표 <code>mae</code>, MAE와 R2로 평가)을 분류 회차와 비교해 정리합니다.</li>
+<li>14문항을 세 파트로 훑고, 빈칸 문항(Q4, Q5)에서 주변 코드로 빈칸을 알아내는 방법과 오류 정정 문항(Q7, Q9, Q11, Q12)에서 고칠 곳을 확인합니다.</li>
+<li>Q14 "모델 성능 평가 및 시뮬레이션"에서 검증 데이터 평가와 새 입력 한 건 예측의 전처리 순서를 이해하고, 한 문항씩 함께 풉니다.</li>
 </ol></div></section>
-<section class="slide" data-title="진행 순서" aria-label="3 / 26"><div class="slide__inner"><h2>진행 순서</h2>
+<section class="slide" data-title="진행 순서" aria-label="3 / 29"><div class="slide__inner"><h2>진행 순서</h2>
 <table>
 <thead>
 <tr>
@@ -168,39 +168,49 @@ kbd { font-family: var(--mono); font-size: 0.9em; padding: 0.05em 0.4em; border:
 <td>1분</td>
 </tr>
 <tr>
-<td>시험 구성</td>
-<td>시나리오, 데이터, 파트별 배점</td>
+<td>시험 구성과 형식</td>
+<td>시나리오, 데이터, 세 파트, 형식 복습</td>
 <td>3분</td>
 </tr>
 <tr>
 <td>점수 공유</td>
 <td>점수와 약한 파트 공유</td>
-<td>4분</td>
-</tr>
-<tr>
-<td>파트별 흐름</td>
-<td>14문항을 4개 파트로 나누어 훑기</td>
-<td>5분</td>
-</tr>
-<tr>
-<td>모의고사 2회와 달라진 점</td>
-<td>출력층, 손실, 지표, 후처리, stratify</td>
 <td>3분</td>
 </tr>
 <tr>
-<td>자세히 보는 문항</td>
-<td>Q5, Q6, Q7, Q11, Q12, Q14</td>
-<td>11분</td>
+<td>회귀에서 달라지는 점</td>
+<td>분류 회차와 비교</td>
+<td>3분</td>
 </tr>
 <tr>
-<td>정적 채점</td>
-<td>채점기가 보는 것과 보지 않는 것</td>
+<td>파트별 흐름</td>
+<td>14문항을 세 파트로 나누어 훑기</td>
+<td>4분</td>
+</tr>
+<tr>
+<td>빈칸과 결측치</td>
+<td>Q4, Q5, Q6</td>
+<td>5분</td>
+</tr>
+<tr>
+<td>오류 정정 문항</td>
+<td>Q7, Q9, Q11의 주어진 코드와 고칠 곳</td>
+<td>5분</td>
+</tr>
+<tr>
+<td>딥러닝 문항</td>
+<td>Q13 층 구성과 컴파일</td>
 <td>2분</td>
 </tr>
 <tr>
+<td>평가와 시뮬레이션</td>
+<td>Q14</td>
+<td>4분</td>
+</tr>
+<tr>
 <td>함께 풀기</td>
-<td>Q13, Q14 빈칸 채우기</td>
-<td>6분</td>
+<td>Q14 빈칸 풀이, Q12 오류 정정</td>
+<td>5분</td>
 </tr>
 <tr>
 <td>정리</td>
@@ -214,10 +224,12 @@ kbd { font-family: var(--mono); font-size: 0.9em; padding: 0.05em 0.4em; border:
 </tr>
 </tbody>
 </table></div></section>
-<section class="slide" data-title="시험 구성 (3분)" aria-label="4 / 26"><div class="slide__inner"><h2>시험 구성 (3분)</h2>
-<p>시나리오: 스마트팩토리를 운영하는 제조사가 근무조별 에너지 소비량(kWh)을 미리 예측해 전력 계약과 설비 가동 계획을 최적화합니다.
-탐색과 전처리, 머신러닝 3종, 딥러닝 회귀 모델, 신규 운영 조건 예측을 한 파이프라인으로 구현합니다.</p>
-<p>핵심 컬럼: <code>line</code>, <code>shift</code>(결측 있음), <code>production_units</code>(극단값 12건), <code>machine_load</code>, <code>temperature</code>(결측 있음), <code>humidity</code>, <code>run_hours</code>, 타깃 <code>energy_kwh</code>. <code>record_id</code>는 예측에 쓰지 않는 식별자입니다.</p>
+<section class="slide" data-title="시험 구성 (3분)" aria-label="4 / 29"><div class="slide__inner"><h2>시험 구성 (3분)</h2>
+<p>시나리오: 스마트팩토리를 운영하는 제조사가 근무조별 에너지 소비량(kWh)을 미리 예측해 전력 계약과 설비 가동 계획에 반영하려고 합니다. 데이터를 탐색하고 전처리한 뒤 머신러닝과 딥러닝 모델로 예측하고, 새로운 운영 조건의 소비량도 예측합니다.</p>
+<p>데이터 <code>factory_energy.csv</code>는 근무조 단위 기록 2,000건입니다.
+- 특성: <code>line</code>, <code>shift</code>(결측 약 3%), <code>production_units</code>(극단값 12건), <code>machine_load</code>, <code>temperature</code>(결측 약 3%), <code>humidity</code>, <code>run_hours</code>
+- 타깃: <code>energy_kwh</code>(연속형, kWh)
+- <code>record_id</code>는 예측에 쓰지 않는 식별자입니다.</p>
 <table>
 <thead>
 <tr>
@@ -228,431 +240,525 @@ kbd { font-family: var(--mono); font-size: 0.9em; padding: 0.05em 0.4em; border:
 </thead>
 <tbody>
 <tr>
-<td>탐색·전처리</td>
-<td>Q1–7</td>
-<td>40점</td>
+<td>데이터 분석</td>
+<td>Q1–4</td>
+<td>20점</td>
 </tr>
 <tr>
-<td>머신러닝</td>
-<td>Q8–10</td>
-<td>22점</td>
+<td>데이터 전처리</td>
+<td>Q5–9</td>
+<td>30점</td>
 </tr>
 <tr>
-<td>딥러닝 모델링</td>
-<td>Q11–13</td>
-<td>26점</td>
-</tr>
-<tr>
-<td>딥러닝 추론</td>
-<td>Q14</td>
-<td>12점</td>
+<td>AI 모델링</td>
+<td>Q10–14</td>
+<td>50점</td>
 </tr>
 </tbody>
 </table>
-<p>합격선은 80점(100점 만점)입니다. 문항 수, 배점, 오픈북 정책은 회차마다 다를 수 있으므로 응시 전에 KT AICE 공식 공지를 확인합니다.</p></div></section>
-<section class="slide" data-title="점수 공유 (4분)" aria-label="5 / 26"><div class="slide__inner"><h2>점수 공유 (4분)</h2>
+<p>문항 수, 배점, 오픈북 정책은 회차마다 다를 수 있으므로 응시 전에 KT AICE 공식 공지를 확인합니다.</p></div></section>
+<section class="slide" data-title="공식 샘플 형식 복습 (1분)" aria-label="5 / 29"><div class="slide__inner"><h2>공식 샘플 형식 복습 (1분)</h2>
+<p>9회차와 10회차에서 소개한 형식을 한 장으로 정리합니다.</p>
+<table>
+<thead>
+<tr>
+<th>항목</th>
+<th>내용</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>문항 유형</td>
+<td>코드 작성, 오류 정정, 빈칸 채우기</td>
+</tr>
+<tr>
+<td>값 저장</td>
+<td>출력에서 읽은 값이나 빈칸에 넣은 말을 <code>답안3</code>, <code>답안5_1</code>처럼 변수에 저장</td>
+</tr>
+<tr>
+<td>출력</td>
+<td>사이트가 코드를 실행하지 않으므로 지문에 실행 결과가 실려 있음</td>
+</tr>
+<tr>
+<td>빈칸 표기</td>
+<td><code>&lt; blank5-1 &gt;</code>처럼 표시하며, 같은 번호는 같은 말을 넣음</td>
+</tr>
+<tr>
+<td>변수 이름</td>
+<td>지문이 정한 <code>energy</code>, <code>energy_temp</code>, <code>energy_na</code>, <code>energy_preset</code>, <code>X_valid</code>를 그대로 씀</td>
+</tr>
+</tbody>
+</table>
+<p>이번 회차의 유형별 문항 수는 다음과 같습니다.
+- 코드 작성: Q1, Q2, Q3, Q6, Q8, Q10, Q13, Q14
+- 빈칸 채우기: Q4, Q5
+- 오류 정정: Q7, Q9, Q11, Q12</p></div></section>
+<section class="slide" data-title="점수 공유 (3분)" aria-label="6 / 29"><div class="slide__inner"><h2>점수 공유 (3분)</h2>
 <p>CBT 결과 화면에는 파트별 분석이 나옵니다. 한 사람씩 짧게 말합니다.</p>
 <p>발표자가 던질 질문 3개:</p>
 <ol>
-<li>세 회차의 점수가 어떻게 변해 왔고, 이번 회차 총점은 합격선 80점과 얼마나 차이가 납니까?</li>
-<li>파트별로 가장 점수가 낮았던 곳은 어디입니까? 세 회차에서 반복해서 낮은 파트가 있습니까?</li>
-<li>시간이 모자랐던 문항이 있었습니까, 아니면 시간은 남았는데 틀렸습니까?</li>
+<li>총점과 파트별 점수(분석 20, 전처리 30, 모델링 50)는 각각 몇 점입니까?</li>
+<li>오류 정정 문항(Q7, Q9, Q11, Q12) 중 고칠 곳을 모두 찾은 문항은 몇 개입니까? 찾지 못한 곳은 어떤 유형이었습니까?</li>
+<li>Q14에서 코드 작성이 막힌 부분이 있었습니까? 있었다면 평가 부분과 시뮬레이션 부분 중 어느 쪽입니까?</li>
 </ol>
-<p>답을 듣고 오늘 자세히 볼 문항의 순서를 조정합니다.</p></div></section>
-<section class="slide" data-title="파트 1: 탐색·전처리 (Q1–7, 40점)" aria-label="6 / 26"><div class="slide__inner"><h2>파트 1: 탐색·전처리 (Q1–7, 40점)</h2>
+<p>답을 듣고 오늘 자세히 볼 순서를 조정합니다.</p></div></section>
+<section class="slide" data-title="연속형 타깃에서 달라지는 점 (3분)" aria-label="7 / 29"><div class="slide__inner"><h2>연속형 타깃에서 달라지는 점 (3분)</h2>
+<p>모의고사 1회와 2회는 분류, 이번 회차는 회귀입니다. 같은 파이프라인에서 바뀌는 곳은 다음과 같습니다.</p>
+<table>
+<thead>
+<tr>
+<th>단계</th>
+<th>분류 (1회, 2회)</th>
+<th>회귀 (3회)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>데이터 분할(Q8)</td>
+<td>클래스 비율을 맞추려고 <code>stratify=y</code>를 쓸 수 있음</td>
+<td><code>stratify</code>를 쓰지 않음. 연속형이라 비율을 맞출 범주가 없음</td>
+</tr>
+<tr>
+<td>타깃 분포(Q3)</td>
+<td>범주별 개수</td>
+<td><code>histplot</code>과 <code>describe()</code></td>
+</tr>
+<tr>
+<td>머신러닝 모델(Q10)</td>
+<td><code>...Classifier</code></td>
+<td><code>DecisionTreeRegressor</code>, <code>RandomForestRegressor</code></td>
+</tr>
+<tr>
+<td>딥러닝 출력층(Q13)</td>
+<td>클래스 수에 맞는 층과 활성화 함수</td>
+<td><code>Dense(1)</code>, 활성화 함수 없음</td>
+</tr>
+<tr>
+<td>손실 함수</td>
+<td>교차 엔트로피 계열</td>
+<td><code>mse</code></td>
+</tr>
+<tr>
+<td>컴파일 지표</td>
+<td><code>accuracy</code></td>
+<td><code>mae</code></td>
+</tr>
+<tr>
+<td>평가(Q12, Q14)</td>
+<td>정확도, 분류 지표</td>
+<td>MAE(작을수록 좋음), R2(1에 가까울수록 좋음)</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>두 평가 함수 모두 <code>(정답, 예측)</code> 순서로 넣습니다. 바꾸어도 오류 없이 실행되지만 R2 값이 달라집니다.</li>
+<li>트리 모델은 스케일링하지 않은 <code>X_train</code>, 딥러닝은 <code>X_train_scaled</code>를 씁니다.</li>
+</ul></div></section>
+<section class="slide" data-title="파트 1: 데이터 분석 (Q1–4, 20점)" aria-label="8 / 29"><div class="slide__inner"><h2>파트 1: 데이터 분석 (Q1–4, 20점)</h2>
 <table>
 <thead>
 <tr>
 <th>문항</th>
 <th>점수</th>
-<th>채점에서 보는 한 가지</th>
+<th>유형</th>
+<th>내용</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>Q1</td>
-<td>4</td>
-<td><code>pd</code>, <code>plt</code>, <code>sns</code> 임포트, <code>read_csv</code>, <code>shape</code>, <code>info()</code></td>
+<td>3</td>
+<td>작성</td>
+<td><code>import pandas as pd</code></td>
 </tr>
 <tr>
 <td>Q2</td>
 <td>4</td>
-<td>타깃 <code>describe</code>, 결측 개수, <code>histplot</code>(bins 10~100, kde)</td>
+<td>작성</td>
+<td><code>energy = pd.read_csv('factory_energy.csv')</code>, <code>print(energy.head(6))</code></td>
 </tr>
 <tr>
 <td>Q3</td>
 <td>6</td>
-<td>변수명 <code>num_cols</code>, <code>corr</code>, <code>heatmap</code>(annot, 소수 둘째 자리)</td>
+<td>작성</td>
+<td><code>sns.histplot</code>(<code>bins=30</code>, <code>kde=True</code>), <code>describe()</code> 출력, 최댓값을 <code>답안3</code>에 저장</td>
 </tr>
 <tr>
 <td>Q4</td>
-<td>6</td>
-<td><code>temperature</code> 중앙값, <code>shift</code> 최빈값으로 채우기, 행 삭제 금지</td>
-</tr>
-<tr>
-<td>Q5</td>
-<td>6</td>
-<td><code>production_units</code> IQR 필터, <code>record_id</code> 제거</td>
-</tr>
-<tr>
-<td>Q6</td>
 <td>7</td>
-<td><code>get_dummies</code>(<code>drop_first=True</code>, 정수형), <code>LabelEncoder</code> 금지</td>
-</tr>
-<tr>
-<td>Q7</td>
-<td>7</td>
-<td><code>stratify</code> 사용 금지, <code>StandardScaler</code>를 학습으로만 fit</td>
-</tr>
-</tbody>
-</table>
-<p>뒤로 넘어가는 변수: <code>df</code>, <code>X</code>, <code>y</code>, <code>X_train</code>, <code>X_test</code>, <code>y_train</code>, <code>y_test</code>, <code>scaler</code>, <code>X_train_scaled</code>, <code>X_test_scaled</code></p></div></section>
-<section class="slide" data-title="파트 2: 머신러닝 (Q8–10, 22점)" aria-label="7 / 26"><div class="slide__inner"><h2>파트 2: 머신러닝 (Q8–10, 22점)</h2>
-<table>
-<thead>
-<tr>
-<th>문항</th>
-<th>점수</th>
-<th>채점에서 보는 한 가지</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Q8</td>
-<td>7</td>
-<td><code>DecisionTreeRegressor</code>(<code>max_depth</code> 3~20), <code>dt_pred</code>, MAE, R2</td>
-</tr>
-<tr>
-<td>Q9</td>
-<td>7</td>
-<td><code>RandomForestRegressor</code>(<code>max_depth=10</code>), MAE·R2, 특성 중요도 <code>imp</code></td>
-</tr>
-<tr>
-<td>Q10</td>
-<td>8</td>
-<td><code>XGBRegressor</code>, <code>xgb_pred</code>, 세 모델의 <code>result</code> 표</td>
-</tr>
-</tbody>
-</table>
-<p>모범 답안 기준 결과(MAE, R2): DecisionTree 23.08, 0.7844 / RandomForest 16.09, 0.8949 / XGBoost 12.37, 0.9382.</p>
-<p>이 회차의 트리 모델은 스케일링하지 않은 <code>X_train</code>, <code>X_test</code>를 씁니다. 학습과 예측에 같은 종류의 데이터를 써야 합니다.</p>
-<p>뒤로 넘어가는 변수: <code>dt_mae</code>, <code>dt_r2</code>, <code>rf_mae</code>, <code>rf_r2</code>, <code>xgb_mae</code>, <code>xgb_r2</code>, <code>result</code></p></div></section>
-<section class="slide" data-title="파트 3: 딥러닝 모델링 (Q11–13, 26점)" aria-label="8 / 26"><div class="slide__inner"><h2>파트 3: 딥러닝 모델링 (Q11–13, 26점)</h2>
-<table>
-<thead>
-<tr>
-<th>문항</th>
-<th>점수</th>
-<th>채점에서 보는 한 가지</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Q11</td>
-<td>9</td>
-<td>출력층 노드 1개·활성화 없음, <code>mse</code> loss, <code>mae</code> metrics</td>
-</tr>
-<tr>
-<td>Q12</td>
-<td>9</td>
-<td><code>es</code>, <code>mc</code>(<code>best_model.keras</code>), 검증 20%, <code>callbacks</code> 두 개</td>
-</tr>
-<tr>
-<td>Q13</td>
-<td>8</td>
-<td>1행 2열, 왼쪽 loss·<code>val_loss</code>, 오른쪽 <code>mae</code>·<code>val_mae</code>, 범례</td>
+<td>빈칸</td>
+<td>수치형 컬럼 상관계수 heatmap, 빈칸 세 개</td>
 </tr>
 </tbody>
 </table>
 <ul>
-<li>Q11의 <code>inputs</code>, <code>outputs</code>, <code>model</code>이 Q12 <code>fit</code>, Q14 <code>predict</code>로 이어집니다.</li>
-<li>Q13의 키 이름은 compile의 <code>metrics=['mae']</code>로 정해집니다. 분류 때의 <code>accuracy</code>, <code>val_accuracy</code>를 복사하면 <code>KeyError</code>가 납니다.</li>
-</ul>
-<p>뒤로 넘어가는 변수: <code>model</code>, <code>es</code>, <code>mc</code>, <code>history</code></p></div></section>
-<section class="slide" data-title="파트 4: 딥러닝 추론 (Q14, 12점)" aria-label="9 / 26"><div class="slide__inner"><h2>파트 4: 딥러닝 추론 (Q14, 12점)</h2>
+<li>Q2에서 <code>head()</code>만 쓰면 5행이 나오므로 지문대로 <code>head(6)</code>으로 씁니다.</li>
+<li>Q3은 타깃이 연속형이라 <code>countplot</code>이 아니라 <code>histplot</code>입니다. 출력의 max 행은 732.0이고 <code>답안3 = 732.0</code>입니다. min(348.4)이나 mean을 읽지 않도록 행 이름을 확인합니다.</li>
+<li>Q4는 아래 슬라이드에서 빈칸을 하나씩 알아냅니다.</li>
+</ul></div></section>
+<section class="slide" data-title="파트 2: 데이터 전처리 (Q5–9, 30점)" aria-label="9 / 29"><div class="slide__inner"><h2>파트 2: 데이터 전처리 (Q5–9, 30점)</h2>
+<table>
+<thead>
+<tr>
+<th>문항</th>
+<th>점수</th>
+<th>유형</th>
+<th>내용</th>
+<th>출력</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Q5</td>
+<td>6</td>
+<td>빈칸</td>
+<td>IQR로 <code>production_units</code> 이상치 행과 <code>record_id</code> 삭제 → <code>energy_temp</code></td>
+<td>31, (1969, 8)</td>
+</tr>
+<tr>
+<td>Q6</td>
+<td>6</td>
+<td>작성</td>
+<td>결측 개수 확인, 중앙값·최빈값으로 채움 → <code>energy_na</code></td>
+<td>59</td>
+</tr>
+<tr>
+<td>Q7</td>
+<td>6</td>
+<td>정정</td>
+<td><code>get_dummies</code>와 <code>concat</code> → <code>energy_preset</code></td>
+<td>(1969, 12)</td>
+</tr>
+<tr>
+<td>Q8</td>
+<td>6</td>
+<td>작성</td>
+<td><code>X</code>, <code>y</code> 분리, <code>train_test_split</code>(0.2, 42), <code>stratify</code> 없음</td>
+<td>(1575, 11) (394, 11)</td>
+</tr>
+<tr>
+<td>Q9</td>
+<td>6</td>
+<td>정정</td>
+<td><code>StandardScaler</code>, 검증 데이터 최댓값을 <code>답안9</code>에 저장</td>
+<td>2.96</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>변수가 <code>energy → energy_temp → energy_na → energy_preset</code>으로 이어지므로 앞 문항의 이름이 틀리면 뒤 문항이 연쇄로 오류가 납니다.</li>
+<li>Q5에서 행 31개를 삭제하므로 2,000행이 1,969행이 됩니다. 이후 Q8의 분할은 1969행의 80%인 1575행과 20%인 394행입니다.</li>
+</ul></div></section>
+<section class="slide" data-title="파트 3: AI 모델링 (Q10–14, 50점)" aria-label="10 / 29"><div class="slide__inner"><h2>파트 3: AI 모델링 (Q10–14, 50점)</h2>
+<table>
+<thead>
+<tr>
+<th>문항</th>
+<th>점수</th>
+<th>유형</th>
+<th>내용</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Q10</td>
+<td>10</td>
+<td>작성</td>
+<td><code>DecisionTreeRegressor</code>(<code>max_depth=6</code>), <code>RandomForestRegressor</code>(<code>n_estimators=150</code>, <code>max_depth=9</code>), 학습 R2 출력</td>
+</tr>
+<tr>
+<td>Q11</td>
+<td>8</td>
+<td>정정</td>
+<td>랜덤포레스트 변수 중요도 상위 10개 막대 그래프, 1위 변수를 <code>답안11</code>에 저장</td>
+</tr>
+<tr>
+<td>Q12</td>
+<td>8</td>
+<td>정정</td>
+<td>두 모델의 검증 MAE와 R2 비교, MAE가 작은 모델 이름을 <code>답안12</code>에 저장</td>
+</tr>
+<tr>
+<td>Q13</td>
+<td>14</td>
+<td>작성</td>
+<td><code>Sequential</code> 회귀 모델 구성, 컴파일, <code>EarlyStopping</code>, <code>fit</code></td>
+</tr>
+<tr>
+<td>Q14</td>
+<td>10</td>
+<td>작성</td>
+<td>딥러닝 모델의 검증 평가, 새 운영 조건 한 건 예측</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>Q10 출력은 학습 R2 0.832(의사결정나무)와 0.967(랜덤포레스트)입니다. 학습 데이터 점수이므로 검증 성능은 Q12에서 따로 비교합니다.</li>
+<li>Q12 출력은 DecisionTree MAE 23.129, R2 0.776 / RandomForest MAE 16.407, R2 0.891입니다. MAE가 작은 <code>'RandomForest'</code>를 저장합니다.</li>
+<li>Q14는 파트 안에서 가장 길고, 전처리 파이프라인 전체를 한 번 더 요구합니다.</li>
+</ul></div></section>
+<section class="slide" data-title="Q4 빈칸: 주변 코드에서 알아내기 (7점)" aria-label="11 / 29"><div class="slide__inner"><h2>Q4 빈칸: 주변 코드에서 알아내기 (7점)</h2>
+<pre><code class="language-python">plt.figure(figsize=(8, 6))
+corr = energy.&lt; blank4-1 &gt;(numeric_only=True)
+sns.&lt; blank4-2 &gt;(corr, &lt; blank4-3 &gt;=True, fmt='.2f', cmap='coolwarm')
+plt.title('Correlation heatmap')
+plt.show()
+답안4_1 = ''
+답안4_2 = ''
+답안4_3 = ''
+</code></pre>
+<ul>
+<li>4-1: 결과 변수 이름이 <code>corr</code>이고 인자가 <code>numeric_only=True</code>입니다. 수치형 컬럼만으로 상관계수 행렬을 만드는 메서드이므로 <code>corr</code>입니다. 문자열 컬럼(<code>record_id</code>, <code>line</code>, <code>shift</code>)이 있어 이 인자가 없으면 오류가 납니다.</li>
+<li>4-2: 첫 인자가 상관계수 표이고 제목이 Correlation heatmap이므로 <code>heatmap</code>입니다.</li>
+<li>4-3: 지문이 "값을 칸 안에 글자로 표시"하라고 했고 <code>fmt='.2f'</code>가 그 글자의 서식입니다. 값 표시 옵션인 <code>annot</code>입니다.</li>
+<li>빈칸에 넣은 말을 따옴표로 감싸 <code>답안4_1 = 'corr'</code>, <code>답안4_2 = 'heatmap'</code>, <code>답안4_3 = 'annot'</code>으로 저장합니다.</li>
+<li>수치형 컬럼이 6개이므로 행렬은 6x6입니다.</li>
+</ul></div></section>
+<section class="slide" data-title="Q5 빈칸: IQR 울타리와 인덱스로 행 삭제 (6점)" aria-label="12 / 29"><div class="slide__inner"><h2>Q5 빈칸: IQR 울타리와 인덱스로 행 삭제 (6점)</h2>
+<pre><code class="language-python">q1 = energy['production_units'].&lt; blank5-1 &gt;(0.25)
+q3 = energy['production_units'].&lt; blank5-1 &gt;(0.75)
+iqr = q3 - q1
+lower = q1 - 1.5 * iqr
+upper = q3 + 1.5 * iqr
+outlier_idx = energy[(energy['production_units'] &lt; lower) | (energy['production_units'] &gt; upper)].index
+energy_temp = energy.drop(&lt; blank5-2 &gt;).drop('record_id', axis=1).&lt; blank5-3 &gt;(drop=True)
+print(len(outlier_idx))
+print(energy_temp.shape)
+</code></pre>
+<ul>
+<li>5-1: 같은 번호가 두 곳에 있고 인자가 0.25와 0.75입니다. 1사분위수와 3사분위수를 구하는 <code>quantile</code>입니다.</li>
+<li>5-2: 지문이 "<code>outlier_idx</code> 의 행을 삭제"라고 했습니다. <code>drop</code>의 첫 인자에 삭제할 행의 인덱스를 넘기므로 <code>outlier_idx</code>입니다. <code>lower</code>, <code>upper</code>는 경계값이라 행 인덱스가 아닙니다.</li>
+<li>5-3: 행을 삭제하면 인덱스에 빠진 번호가 생깁니다. 뒤의 <code>(drop=True)</code>는 <code>reset_index</code>의 옵션이므로 <code>reset_index</code>입니다.</li>
+<li><code>lower</code>보다 작거나 <code>upper</code>보다 큰 값이 이상치이고, 이 두 경계를 IQR 울타리라고 부릅니다.</li>
+</ul></div></section>
+<section class="slide" data-title="Q5 출력 읽기와 Q6 결측치 처리" aria-label="13 / 29"><div class="slide__inner"><h2>Q5 출력 읽기와 Q6 결측치 처리</h2>
+<p>Q5 출력은 <code>31</code>과 <code>(1969, 8)</code>입니다.
+- 31은 <code>outlier_idx</code>의 길이(삭제한 행 수)이고, 2,000 - 31 = 1,969입니다. 극단값 12건 외에 분포 양 끝에서 울타리를 벗어난 행도 함께 삭제됩니다.
+- 컬럼은 9개에서 <code>record_id</code>를 뺀 8개입니다.
+- <code>reset_index()</code>에 <code>drop=True</code>를 빠뜨리면 기존 인덱스가 <code>index</code> 컬럼으로 남아 컬럼이 9개가 됩니다.
+- <code>drop('record_id')</code>에서 <code>axis=1</code>을 빼면 행 이름에서 찾다가 <code>KeyError</code>가 납니다.</p>
+<p>Q6 (6점): 결측치 처리 규칙입니다.</p>
+<pre><code class="language-python">print(energy_temp.isnull().sum())
+답안6 = 59
+energy_na = energy_temp.copy()
+energy_na['temperature'] = energy_na['temperature'].fillna(energy_na['temperature'].median())
+energy_na['shift'] = energy_na['shift'].fillna(energy_na['shift'].mode()[0])
+print(energy_na.isnull().sum())
+</code></pre>
+<ul>
+<li>수치형 <code>temperature</code>는 중앙값(<code>median()</code>), 범주형 <code>shift</code>는 최빈값(<code>mode()[0]</code>)으로 채웁니다. 중앙값은 극단값의 영향이 작습니다.</li>
+<li><code>mode()</code>는 Series를 돌려주므로 <code>[0]</code>으로 첫 값을 꺼냅니다. 문자열 컬럼에 <code>mean()</code>, <code>median()</code>을 쓰면 오류가 납니다.</li>
+<li><code>답안6</code>에는 <code>temperature</code> 줄의 59를 정수로 적습니다. <code>dropna()</code>로 행을 삭제하면 지문 조건에 어긋납니다.</li>
+</ul></div></section>
+<section class="slide" data-title="오류 정정 Q7: 원-핫 인코딩 (6점)" aria-label="14 / 29"><div class="slide__inner"><h2>오류 정정 Q7: 원-핫 인코딩 (6점)</h2>
+<p>주어진 코드:</p>
+<pre><code class="language-python">dummies = pd.get_dummy(energy_na[['line', 'shift']], dtypes=int)
+energy_preset = pd.concat([energy_na.drop(['line', 'shift'], axis=0), dummies], axis=0)
+print(energy_preset.shape)
+print(energy_preset.columns.tolist())
+</code></pre>
+<p>고칠 곳 네 곳:
+- <code>pd.get_dummy</code>는 없는 이름입니다. <code>pd.get_dummies</code>입니다.
+- <code>dtypes=int</code>는 없는 인자입니다. <code>dtype=int</code>입니다.
+- 컬럼을 삭제하는 <code>drop</code>은 <code>axis=1</code>입니다. <code>axis=0</code>은 행 이름 <code>line</code>, <code>shift</code>를 찾다가 <code>KeyError</code>가 납니다.
+- <code>concat</code>을 옆으로 붙이려면 <code>axis=1</code>입니다. <code>axis=0</code>이면 행이 두 배가 되고 결측치가 생깁니다.</p>
+<p>고친 뒤 shape은 (1969, 12)입니다. 컬럼 수는 8 - 2 + 6 = 12이고, <code>drop_first=True</code>는 지문이 요구하지 않았으므로 쓰지 않습니다. 이름만 고치고 <code>axis</code>를 그대로 두는 경우가 가장 많습니다.</p></div></section>
+<section class="slide" data-title="오류 정정 Q9: 스케일링 (6점)" aria-label="15 / 29"><div class="slide__inner"><h2>오류 정정 Q9: 스케일링 (6점)</h2>
+<p>주어진 코드:</p>
+<pre><code class="language-python">from sklearn.preprocessing import StandardScalar
+
+scaler = StandardScalar()
+X_train_scaled = scaler.transform(X_train)
+X_valid_scaled = scaler.fit_transform(X_valid)
+print(round(np.max(X_valid_scaled), 2))
+
+답안9 = 0
+</code></pre>
+<p>고칠 곳 세 곳:
+- <code>StandardScalar</code>는 없는 이름입니다. <code>StandardScaler</code>이고 <code>import</code>와 호출 두 곳을 모두 고칩니다.
+- 아직 학습하지 않은 스케일러에 <code>transform</code>을 호출하면 <code>NotFittedError</code>가 납니다. 학습 데이터에는 <code>fit_transform(X_train)</code>입니다.
+- 검증 데이터에 <code>fit_transform</code>을 쓰면 스케일러가 검증 데이터의 평균과 표준편차로 다시 학습됩니다. <code>transform(X_valid)</code>만 씁니다.</p>
+<p>고친 코드는 2.96을 출력하므로 <code>답안9 = 2.96</code>입니다. 검증 데이터로 다시 학습한 잘못된 코드의 출력은 3.0이라 일부만 고치면 <code>답안9</code>가 틀립니다. 평균과 표준편차는 학습 데이터에서만 계산하고 검증 데이터와 새 입력에는 그 값을 적용합니다. 이 원칙이 Q14에서 다시 나옵니다.</p></div></section>
+<section class="slide" data-title="오류 정정 Q11: 변수 중요도 (8점)" aria-label="16 / 29"><div class="slide__inner"><h2>오류 정정 Q11: 변수 중요도 (8점)</h2>
+<p>주어진 코드:</p>
+<pre><code class="language-python">importances = pd.Series(rf_model.feature_importance_, index=X_train_scaled.columns)
+top10 = importances.sort_values().head(10)
+print(top10)
+sns.barplot(x=top10.index, y=top10.values)
+plt.title('Top 10 feature importances')
+plt.show()
+답안11 = ''
+</code></pre>
+<p>고칠 곳 네 곳:
+- <code>feature_importance_</code>는 없는 속성입니다. <code>feature_importances_</code>입니다(복수형).
+- <code>X_train_scaled</code>는 numpy 배열이라 <code>columns</code>가 없습니다. 컬럼 이름은 <code>X_train.columns</code>에서 가져옵니다.
+- <code>sort_values()</code>는 기본이 오름차순이라 가장 낮은 10개가 나옵니다. <code>ascending=False</code>를 줍니다.
+- 지문은 변수 이름을 y 축, 중요도를 x 축으로 정했습니다. <code>x=top10.values, y=top10.index</code>로 바꿉니다.</p>
+<p>출력 맨 위는 <code>production_units</code>(0.430843)이고 다음은 <code>machine_load</code>(0.308929)입니다. <code>답안11 = 'production_units'</code>이며 중요도 값이 아니라 변수 이름을 문자열로 저장합니다.</p></div></section>
+<section class="slide" data-title="Q13 딥러닝 회귀 모델 (14점)" aria-label="17 / 29"><div class="slide__inner"><h2>Q13 딥러닝 회귀 모델 (14점)</h2>
+<p>층 구성은 글로 주어집니다.</p>
+<p><code>입력(특성 수) → Dense 64 (relu) → Dense 32 (relu) → Dropout 0.1 → Dense 16 (relu) → 출력 Dense 1</code></p>
+<pre><code class="language-python">model = Sequential([
+    Input(shape=(X_train_scaled.shape[1],)),
+    Dense(64, activation='relu'),
+    Dense(32, activation='relu'),
+    Dropout(0.1),
+    Dense(16, activation='relu'),
+    Dense(1),
+])
+model.summary()
+model.compile(optimizer='adam', loss='mse', metrics=['mae'])
+es = EarlyStopping(monitor='val_loss', patience=5)
+history = model.fit(X_train_scaled, y_train,
+                    validation_data=(X_valid_scaled, y_valid),
+                    epochs=30, batch_size=32, callbacks=[es], verbose=0)
+</code></pre>
+<ul>
+<li>파라미터는 768, 2,080, 0, 528, 17이고 합계는 3,393입니다. 특성이 11개라 첫 층은 11 x 64 + 64 = 768입니다.</li>
+<li>자주 틀리는 곳: Dropout 위치(Dense 32 다음), 분류용 설정(<code>sigmoid</code>, <code>binary_crossentropy</code>, <code>accuracy</code>), 스케일링 전의 <code>X_train</code> 사용, <code>callbacks=[es]</code> 누락, 지문에 없는 <code>restore_best_weights</code> 추가입니다.</li>
+</ul></div></section>
+<section class="slide" data-title="Q14 모델 성능 평가 및 시뮬레이션 (1) 평가 (10점)" aria-label="18 / 29"><div class="slide__inner"><h2>Q14 모델 성능 평가 및 시뮬레이션 (1) 평가 (10점)</h2>
+<p>공식 시험 범위에도 "모델 성능 평가 및 시뮬레이션"이 들어 있습니다. 이 문항은 두 부분입니다.</p>
+<pre><code class="language-python">nn_pred = model.predict(X_valid_scaled, verbose=0)
+nn_mae = mean_absolute_error(y_valid, nn_pred)
+nn_r2 = r2_score(y_valid, nn_pred)
+print('MAE:', round(nn_mae, 3))
+print('R2:', round(nn_r2, 3))
+</code></pre>
+<ul>
+<li>평가는 학습에 쓰지 않은 검증 데이터로 합니다. 학습 데이터 점수는 모델이 이미 본 데이터의 점수라 일반화 성능을 알려 주지 않습니다.</li>
+<li>딥러닝 모델은 스케일링한 데이터로 학습했으므로 예측에도 <code>X_valid_scaled</code>를 넣습니다. <code>X_valid</code>를 넣으면 입력의 크기 기준이 달라집니다.</li>
+<li>지문의 출력은 <code>MAE: 15.627</code>, <code>R2: 0.899</code>입니다. Q12의 랜덤포레스트(MAE 16.407, R2 0.891)와 비슷한 수준입니다. 딥러닝 값은 실행 환경에 따라 조금 달라질 수 있습니다.</li>
+<li><code>(정답, 예측)</code> 순서를 지킵니다. <code>predict</code>의 결과는 (394, 1) 모양인 2차원 배열이며 두 함수가 그대로 받습니다.</li>
+</ul></div></section>
+<section class="slide" data-title="Q14 (2) 새 입력 한 건 예측: 전처리 세 단계" aria-label="19 / 29"><div class="slide__inner"><h2>Q14 (2) 새 입력 한 건 예측: 전처리 세 단계</h2>
+<p><code>new_data</code>는 전처리를 거치지 않은 운영 조건 한 건입니다. 학습 때와 같은 변환을 같은 순서로 적용합니다.</p>
+<pre><code class="language-python">new_X = pd.get_dummies(new_data, dtype=int).reindex(columns=X.columns, fill_value=0)
+new_scaled = scaler.transform(new_X)
+new_pred = model.predict(new_scaled, verbose=0)
+print(new_pred)
+</code></pre>
 <table>
 <thead>
 <tr>
 <th>단계</th>
-<th>채점에서 보는 한 가지</th>
+<th>필요한 이유</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>평가</td>
-<td>스케일링된 평가 데이터로 <code>evaluate</code></td>
+<td><code>get_dummies</code></td>
+<td><code>line</code>, <code>shift</code>가 문자열이므로 학습 때처럼 0/1 컬럼으로 바꿉니다. 한 건이라 <code>line_B</code>, <code>shift_night</code>만 생깁니다.</td>
 </tr>
 <tr>
-<td>1차원 변환</td>
-<td><code>pred</code>를 펴서 <code>y_pred</code>로</td>
+<td><code>reindex(columns=X.columns, fill_value=0)</code></td>
+<td>학습 때의 11개 컬럼과 순서에 맞추고, 없는 범주(<code>line_A</code>, <code>line_C</code>, <code>shift_day</code>, <code>shift_evening</code>)는 0으로 채웁니다. 컬럼 수나 순서가 다르면 <code>scaler.transform</code>에서 오류가 납니다.</td>
 </tr>
 <tr>
-<td>지표</td>
-<td><code>mae</code>, <code>rmse</code>, <code>r2</code> 계산</td>
-</tr>
-<tr>
-<td>신규 입력</td>
-<td>학습 컬럼에 정렬(<code>reindex</code>), <code>drop_first</code> 금지</td>
-</tr>
-<tr>
-<td>판정</td>
-<td><code>scaler.transform</code>만, 신규 예측 <code>new_pred</code></td>
+<td><code>scaler.transform</code></td>
+<td>Q9에서 학습 데이터로 학습한 평균과 표준편차를 적용합니다. <code>fit_transform</code>을 쓰면 한 건의 값으로 다시 계산해 모든 값이 0이 됩니다.</td>
 </tr>
 </tbody>
 </table>
-<p>Q14가 앞 문항에서 받는 것: <code>model</code>, <code>X_test_scaled</code>, <code>y_test</code>, <code>X</code>, <code>scaler</code></p></div></section>
-<section class="slide" data-title="모의고사 2회와 달라진 점" aria-label="10 / 26"><div class="slide__inner"><h2>모의고사 2회와 달라진 점</h2>
-<table>
-<thead>
-<tr>
-<th>항목</th>
-<th>모의고사 2회 (다중분류)</th>
-<th>모의고사 3회 (회귀)</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>타깃</td>
-<td>문자열을 <code>LabelEncoder</code>로 정수화</td>
-<td>연속값, 인코딩 없음</td>
-</tr>
-<tr>
-<td>출력층</td>
-<td><code>Dense(n_classes, softmax)</code></td>
-<td><code>Dense(1)</code>, 활성화 없음</td>
-</tr>
-<tr>
-<td>손실 함수</td>
-<td><code>sparse_categorical_crossentropy</code></td>
-<td><code>mse</code></td>
-</tr>
-<tr>
-<td>metrics</td>
-<td><code>accuracy</code></td>
-<td><code>mae</code></td>
-</tr>
-<tr>
-<td>머신러닝 지표</td>
-<td>accuracy, macro F1</td>
-<td>MAE, R2 (<code>Regressor</code> 모델)</td>
-</tr>
-<tr>
-<td>예측 후처리</td>
-<td><code>np.argmax(pred, axis=1)</code></td>
-<td><code>pred.flatten()</code>, RMSE는 <code>np.sqrt(mean_squared_error(...))</code></td>
-</tr>
-<tr>
-<td>stratify</td>
-<td><code>stratify=y</code></td>
-<td>사용하지 않음 (연속형 타깃)</td>
-</tr>
-<tr>
-<td>스케일러</td>
-<td><code>MinMaxScaler</code></td>
-<td><code>StandardScaler</code></td>
-</tr>
-<tr>
-<td>Q2 그래프</td>
-<td><code>countplot</code></td>
-<td><code>histplot</code></td>
-</tr>
-<tr>
-<td>history 키</td>
-<td><code>accuracy</code>, <code>val_accuracy</code></td>
-<td><code>mae</code>, <code>val_mae</code></td>
-</tr>
-</tbody>
-</table></div></section>
-<section class="slide" data-title="자세히 보는 문항: Q5 IQR 이상치 제거" aria-label="11 / 26"><div class="slide__inner"><h2>자세히 보는 문항: Q5 IQR 이상치 제거</h2>
-<pre><code class="language-python">q1 = df['production_units'].quantile(0.25)
-q3 = df['production_units'].quantile(0.75)
-iqr = q3 - q1
-lower = q1 - 1.5 * iqr
-upper = q3 + 1.5 * iqr
-
-df = df[(df['production_units'] &gt;= lower) &amp; (df['production_units'] &lt;= upper)]
-df = df.drop(columns=['record_id'])
-df = df.reset_index(drop=True)
-print(df.shape)   # (1969, 8)
-</code></pre>
-<p>채점에서 보는 것: 사분위수 <code>q1</code>, <code>q3</code> / IQR 계산 / 하한·상한 경계식 / 경계 안쪽 행만 유지 / <code>record_id</code> 제거</p>
-<p>자주 틀리는 답:
-- 경계 부호를 반대로 씀, 조건을 <code>|</code>로 연결해 필터가 무력화됨, <code>record_id</code> 대신 타깃을 제거
-- 극단값 12개 외에 정상 분포의 양 끝 19개도 경계 밖이라 함께 제거되어 2000행이 1969행이 됩니다.</p></div></section>
-<section class="slide" data-title="자세히 보는 문항: Q6 범주형 인코딩" aria-label="12 / 26"><div class="slide__inner"><h2>자세히 보는 문항: Q6 범주형 인코딩</h2>
-<pre><code class="language-python">df = pd.get_dummies(df, columns=['line', 'shift'], drop_first=True, dtype=int)
-print(df.columns.tolist())
-</code></pre>
-<p>모범 답안 기준 컬럼: <code>production_units</code>, <code>machine_load</code>, <code>temperature</code>, <code>humidity</code>, <code>run_hours</code>, <code>energy_kwh</code>, <code>line_B</code>, <code>line_C</code>, <code>shift_evening</code>, <code>shift_night</code></p>
-<p>채점에서 보는 것: <code>get_dummies</code> 설정 / 컬럼 확인 출력 / <code>LabelEncoder</code> 사용 금지</p>
-<p>자주 틀리는 답:
-- <code>columns</code> 미지정, <code>drop_first</code> 미적용, 결과를 <code>df</code>에 다시 저장하지 않음
-- <code>LabelEncoder</code>로 0/1/2를 주면 "C는 A의 두 배" 같은 없는 순서 관계를 학습합니다.
-- 이 설정은 Q14와 연결됩니다. 한 행에 <code>drop_first=True</code>를 쓰면 유일한 범주가 지워지므로 Q14에서는 쓰지 않습니다.</p></div></section>
-<section class="slide" data-title="자세히 보는 문항: Q7 분리와 스케일링" aria-label="13 / 26"><div class="slide__inner"><h2>자세히 보는 문항: Q7 분리와 스케일링</h2>
-<pre><code class="language-python">X = df.drop(columns=['energy_kwh'])
-y = df['energy_kwh']
-
-X_train, X_test, y_train, y_test = train_test_split(
-    X, y, test_size=0.2, random_state=42)
-
-scaler = StandardScaler()
-X_train_scaled = scaler.fit_transform(X_train)
-X_test_scaled = scaler.transform(X_test)
-print(X_train_scaled.shape, X_test_scaled.shape)
-# (1575, 9) (394, 9)
-</code></pre>
-<p>채점에서 보는 것: <code>X</code>, <code>y</code> 분리 / 데이터 분할 / <code>stratify</code> 사용 금지 / 학습 fit, 테스트 transform / 테스트 fit 금지</p>
-<p>자주 틀리는 답:
-- 연속형 타깃에 <code>stratify</code>를 씀, 테스트에 <code>fit_transform</code>, 분할 전 전체 <code>X</code>에 fit(테스트 정보 누수)
-- <code>drop(['energy_kwh'])</code>처럼 <code>columns=</code> 없이 쓰면 행 라벨로 해석되어 <code>KeyError</code>가 납니다.</p></div></section>
-<section class="slide" data-title="자세히 보는 문항: Q11 회귀 모델과 compile" aria-label="14 / 26"><div class="slide__inner"><h2>자세히 보는 문항: Q11 회귀 모델과 compile</h2>
-<pre><code class="language-python">inputs = Input(shape=(X_train_scaled.shape[1],))
-x = Dense(128, activation='relu')(inputs)
-x = BatchNormalization()(x)
-x = Dropout(0.2)(x)
-x = Dense(64, activation='relu')(x)
-outputs = Dense(1)(x)
-
-model = Model(inputs=inputs, outputs=outputs)
-model.compile(optimizer='adam', loss='mse', metrics=['mae'])
-model.summary()
-</code></pre>
-<p>채점에서 보는 것: 입력층 / 첫 은닉층 relu / Dropout 층 / 출력층 노드 1개·활성화 없음 / <code>Model</code> 연결 / compile 설정</p>
-<p>자주 틀리는 답:
-- 회귀 출력에 <code>sigmoid</code>(출력이 0~1 범위로 제한됨), 분류용 loss와 accuracy, 출력 노드를 2로 설정
-- <code>metrics=['mean_absolute_error']</code>로 쓰면 history 키가 달라져 Q13의 <code>mae</code>, <code>val_mae</code>와 어긋남, 손실을 <code>mse</code>가 아닌 <code>mae</code>로 지정</p></div></section>
-<section class="slide" data-title="자세히 보는 문항: Q12 콜백과 fit" aria-label="15 / 26"><div class="slide__inner"><h2>자세히 보는 문항: Q12 콜백과 fit</h2>
-<pre><code class="language-python">es = EarlyStopping(monitor='val_loss', patience=10, restore_best_weights=True)
-mc = ModelCheckpoint('best_model.keras', monitor='val_loss', save_best_only=True)
-
-history = model.fit(
-    X_train_scaled, y_train,
-    validation_split=0.2,
-    epochs=100,
-    batch_size=32,
-    callbacks=[es, mc],
-    verbose=1
-)
-print('실제 학습한 epoch 수:', len(history.history['loss']))
-# 84
-</code></pre>
-<p>채점에서 보는 것: <code>EarlyStopping</code> 설정 / <code>ModelCheckpoint</code> 설정 / <code>fit</code> 설정 / 두 콜백 적용</p>
-<p>자주 틀리는 답: 회귀에서 <code>val_accuracy</code> 감시, 복원·저장 옵션을 끔, 스케일링 전 <code>X_train</code>으로 학습, <code>mc</code> 누락, 검증 비율이 지문(학습의 20%)과 다름</p></div></section>
-<section class="slide" data-title="자세히 보는 문항: Q14 평가와 신규 운영 조건 예측" aria-label="16 / 26"><div class="slide__inner"><h2>자세히 보는 문항: Q14 평가와 신규 운영 조건 예측</h2>
-<pre><code class="language-python">test_loss, test_mae = model.evaluate(X_test_scaled, y_test, verbose=0)
-pred = model.predict(X_test_scaled)
-y_pred = pred.flatten()
-mae = mean_absolute_error(y_test, y_pred)
-rmse = np.sqrt(mean_squared_error(y_test, y_pred))
-r2 = r2_score(y_test, y_pred)
-...
-new_df = pd.DataFrame([new_data])
-new_df = pd.get_dummies(new_df, columns=['line', 'shift'], dtype=int)
-new_df = new_df.reindex(columns=X.columns, fill_value=0)
-new_scaled = scaler.transform(new_df)
-new_pred = model.predict(new_scaled)
-print(f'예측 에너지 소비량: {new_pred[0][0]:.1f} kWh')
-</code></pre>
-<p>모범 답안 결과: Test MSE 267.10, MAE 13.06 / RMSE 16.34, R2 0.9314 / 예측 에너지 소비량 587.4 kWh</p>
-<p>채점에서 보는 것: 테스트 평가 / <code>pred</code>를 1차원으로 / RMSE 계산 / 학습 컬럼에 정렬 / <code>scaler</code>는 <code>transform</code>만 / <code>drop_first</code> 금지</p>
-<p>자주 틀리는 답:
-- 신규 샘플에 <code>fit_transform</code>(한 행의 평균·분산을 새로 계산하므로 모든 특성이 0이 됨)
-- 한 행에 <code>drop_first=True</code>(입력한 <code>line_B</code>, <code>shift_night</code>가 지워져 기준 범주 A, day 조건으로 잘못 예측)
-- <code>squared=False</code>는 최신 scikit-learn에서 제거되어 오류가 나므로 <code>np.sqrt</code>를 씀</p></div></section>
-<section class="slide" data-title="정적 채점에서 주의할 점 (2분)" aria-label="17 / 26"><div class="slide__inner"><h2>정적 채점에서 주의할 점 (2분)</h2>
 <ul>
-<li>사이트의 채점기는 코드를 실행하지 않습니다. 변수 이름과 핵심 인자가 있는지 검사합니다.</li>
-<li>따옴표 종류, 공백, 키워드 인자의 순서는 무시합니다.</li>
-<li>출력 결과는 보지 않으므로, 풀 때는 직접 실행해 결과를 확인합니다.</li>
-<li>옳은 답이어도 규칙이 다루지 않는 형태로 쓰면 오답으로 표시될 수 있습니다.</li>
-</ul>
-<p>그런 경우를 만난 분은 해당 문항과 본인이 쓴 코드를 세션에 가져옵니다. 질의응답 시간에 함께 확인합니다.</p></div></section>
-<section class="slide" data-title="함께 풀기 1: Q13 학습 곡선 시각화 (2분)" aria-label="18 / 26"><div class="slide__inner"><h2>함께 풀기 1: Q13 학습 곡선 시각화 (2분)</h2>
-<p>발표자가 모의고사 3회 화면의 Q13을 열고, 참가자가 빈칸을 말로 채웁니다.</p>
-<pre><code class="language-python">fig, axes = plt.subplots(1, &lt; blank13-1 &gt;, figsize=(12, 4))
-
-axes[0].plot(history.history['loss'], label='loss')
-axes[0].plot(history.history[&lt; blank13-2 &gt;], label='val_loss')
-axes[0].&lt; blank13-3 &gt;()
-
-axes[1].plot(history.history[&lt; blank13-4 &gt;], label='mae')
-axes[1].plot(history.history[&lt; blank13-5 &gt;], label='val_mae')
-axes[1].legend()
-
-plt.tight_layout()
-plt.&lt; blank2-6 &gt;()
-</code></pre></div></section>
-<section class="slide" data-title="함께 풀기 2: Q14 평가와 신규 운영 조건 예측 (4분)" aria-label="19 / 26"><div class="slide__inner"><h2>함께 풀기 2: Q14 평가와 신규 운영 조건 예측 (4분)</h2>
-<p>Q14 화면을 열고 빈칸을 하나씩 채웁니다.</p>
-<pre><code class="language-python">test_loss, test_mae = model.evaluate(&lt; blank14-1 &gt;, y_test, verbose=0)
-pred = model.predict(X_test_scaled)
-y_pred = pred.&lt; blank14-2 &gt;()
-rmse = np.sqrt(&lt; blank14-3 &gt;(y_test, y_pred))
-...
-new_df = new_df.reindex(columns=&lt; blank14-5 &gt;, fill_value=&lt; blank14-6 &gt;)
-new_scaled = scaler.&lt; blank14-7 &gt;(new_df)
-new_pred = model.predict(&lt; blank14-7 &gt;)
-</code></pre></div></section>
-<section class="slide" data-title="함께 풀기 — 답과 이유 (Q13)" aria-label="20 / 26"><div class="slide__inner"><h2>함께 풀기 — 답과 이유 (Q13)</h2>
-<ul>
-<li><code>plt.subplots(1, 2, ...)</code>: 1행 2열이므로 열 개수는 2입니다.</li>
-<li><code>history.history['val_loss']</code>: 왼쪽 두 번째 선은 검증 loss입니다. 학습 loss를 다시 그리면 두 선이 겹칩니다.</li>
-<li><code>axes[0].legend()</code>: <code>label</code>을 지정해도 <code>legend()</code>를 호출하지 않으면 범례가 보이지 않습니다.</li>
-<li><code>'mae'</code>와 <code>'val_mae'</code>: 회귀 모델에는 <code>accuracy</code> 키가 없고, 키 이름은 compile의 <code>metrics=['mae']</code>로 정해집니다.</li>
-<li><code>plt.show()</code>: 그림을 출력합니다.</li>
+<li>스케일링하지 않은 <code>new_X</code>를 <code>predict</code>에 넣으면 실행은 되지만 예측값이 크게 틀립니다.</li>
+<li>출력은 (1, 1) 배열이고 지문의 예시는 <code>[[538.9249]]</code>입니다. 값 하나만 꺼내려면 <code>new_pred[0][0]</code>입니다.</li>
 </ul></div></section>
-<section class="slide" data-title="함께 풀기 — 답과 이유 (Q14)" aria-label="21 / 26"><div class="slide__inner"><h2>함께 풀기 — 답과 이유 (Q14)</h2>
+<section class="slide" data-title="함께 풀기 1: Q14 시뮬레이션 (3분)" aria-label="20 / 29"><div class="slide__inner"><h2>함께 풀기 1: Q14 시뮬레이션 (3분)</h2>
+<p>발표자가 모의고사 3회 화면의 Q14를 열고, 참가자가 아래 빈칸을 말로 채웁니다. 원문은 코드 작성 문항이므로 이 슬라이드는 연습용으로 빈칸을 만든 것입니다.</p>
+<pre><code class="language-python">new_X = pd.get_dummies(new_data, dtype=int).&lt; blank14-1 &gt;(columns=X.columns, &lt; blank14-2 &gt;=0)
+new_scaled = scaler.&lt; blank14-3 &gt;(new_X)
+new_pred = model.predict(new_scaled, verbose=0)
+print(new_pred)
+</code></pre>
 <ul>
-<li><code>evaluate(X_test_scaled, y_test, verbose=0)</code>: 스케일링된 평가 데이터를 넣습니다. 반환값은 <code>[loss, mae]</code>이고 loss는 MSE입니다.</li>
-<li><code>pred.flatten()</code>: <code>pred</code>는 (N, 1)이므로 (N,)로 폅니다.</li>
-<li><code>mean_squared_error</code>: RMSE는 MSE의 제곱근이므로 <code>np.sqrt(mean_squared_error(y_test, y_pred))</code>입니다.</li>
-<li><code>reindex(columns=X.columns, fill_value=0)</code>: 학습 컬럼 구성과 순서로 맞추고 없는 더미는 0입니다.</li>
-<li><code>scaler.transform(new_df)</code>: 학습 때의 <code>scaler</code>를 재사용하며 <code>fit</code>하지 않습니다.</li>
-<li><code>model.predict(new_scaled)</code>: 스케일링된 신규 샘플로 예측합니다.</li>
+<li>14-1: 학습 특성의 컬럼 구성과 순서에 맞추는 메서드 이름</li>
+<li>14-2: 새 입력에 없는 범주 컬럼을 채우는 값을 정하는 인자 이름</li>
+<li>14-3: 새 입력에 대해 스케일러를 어떻게 호출하는지</li>
+<li>같은 입력을 <code>fit_transform</code>으로 바꾸면 어떤 값이 나오는지도 말로 설명합니다.</li>
 </ul></div></section>
-<section class="slide" data-title="정리" aria-label="22 / 26"><div class="slide__inner"><h2>정리</h2>
+<section class="slide" data-title="함께 풀기 1 — 답과 이유 (Q14)" aria-label="21 / 29"><div class="slide__inner"><h2>함께 풀기 1 — 답과 이유 (Q14)</h2>
 <ul>
-<li>회귀는 출력층 <code>Dense(1)</code>(활성화 없음), 손실 <code>mse</code>, 지표 <code>mae</code>입니다. 분류용 <code>sigmoid</code>, <code>softmax</code>, <code>accuracy</code>를 쓰지 않습니다.</li>
-<li>연속형 타깃에는 <code>stratify</code>를 쓰지 않습니다.</li>
-<li>평가는 MAE, RMSE, R2이고, <code>pred</code>는 <code>flatten()</code>으로 1차원으로 만든 뒤 sklearn 지표에 넣습니다.</li>
-<li>학습 곡선의 키 이름은 compile의 <code>metrics</code>가 정하므로 <code>mae</code>, <code>val_mae</code>를 씁니다.</li>
-<li>신규 샘플은 <code>get_dummies</code>(<code>drop_first</code> 없이), <code>reindex</code>, <code>scaler.transform</code>, <code>predict</code> 순서입니다.</li>
-<li>세 회차에서 반복된 실수 유형(재대입 누락, <code>fit</code> 위치, 신규 샘플 전처리)을 본인 기록에서 찾습니다.</li>
+<li>14-1은 <code>reindex</code>입니다. <code>pd.get_dummies(new_data)</code>의 결과에는 새 입력에 나온 범주의 컬럼만 있습니다. <code>reindex(columns=X.columns)</code>가 학습 때의 11개 컬럼과 순서를 만듭니다.</li>
+<li>14-2는 <code>fill_value</code>입니다. 새 입력에 없는 컬럼은 <code>NaN</code>이 되므로 0으로 채웁니다. 0은 해당 범주가 아니라는 뜻입니다.</li>
+<li>14-3은 <code>transform</code>입니다. 스케일러는 Q9에서 <code>X_train</code>으로 이미 학습했습니다.</li>
+<li><code>fit_transform</code>을 쓰면 한 건의 평균과 표준편차(0)로 다시 계산하므로 모든 값이 0이 되고, 모델 입력이 의미를 잃습니다.</li>
+<li>평가 부분과 합치면 전체 순서는 검증 데이터 예측과 평가, 새 입력 변환(<code>get_dummies</code>, <code>reindex</code>, <code>transform</code>), 예측입니다.</li>
+<li>지문의 기대 출력은 <code>[[538.9249]]</code>이며, 실제 값은 학습 결과에 따라 달라질 수 있습니다.</li>
 </ul></div></section>
-<section class="slide" data-title="다음 회차 준비" aria-label="23 / 26"><div class="slide__inner"><h2>다음 회차 준비</h2>
-<p>다음 회차부터는 공식 샘플 문항 형식의 모의고사(4~6회)를 리뷰합니다. 다음은 12회차, 모의고사 4회(회귀)입니다.</p>
+<section class="slide" data-title="함께 풀기 2: Q12 두 모델의 검증 성능 비교 (3분)" aria-label="22 / 29"><div class="slide__inner"><h2>함께 풀기 2: Q12 두 모델의 검증 성능 비교 (3분)</h2>
+<p>주어진 코드에서 고칠 곳을 참가자가 먼저 찾습니다.</p>
+<pre><code class="language-python">from sklearn.metric import mean_absolute_error, r2_score
+
+dt_pred = dt_model.predict(X_train)
+rf_pred = rf_model.predict(X_valid)
+
+dt_mae = mean_absolute_error(y_valid, dt_pred)
+rf_mae = mean_absolute_error(y_train, rf_pred)
+dt_r2 = r2_score(y_valid, dt_pred)
+rf_r2 = r2_score(rf_pred, y_valid)
+
+print('DecisionTree MAE:', round(dt_mae, 3), 'R2:', round(dt_r2, 3))
+print('RandomForest MAE:', round(rf_mae, 3), 'R2:', round(rf_r2, 3))
+
+답안12 = ''
+</code></pre>
+<p>조건: 모두 검증 데이터(<code>X_valid</code>, <code>y_valid</code>)로 계산하고 정답을 먼저, 예측값을 나중에 넣습니다.</p></div></section>
+<section class="slide" data-title="함께 풀기 2 — 답과 이유 (Q12)" aria-label="23 / 29"><div class="slide__inner"><h2>함께 풀기 2 — 답과 이유 (Q12)</h2>
 <ul>
-<li>
-<p><a target="_blank" rel="noopener" href="https://newids.github.io/dl4aice/mock04.html">모의고사 4회</a>를 90분 타이머로 풀고 점수와 틀린 문항을 기록해 옵니다.</p>
-</li>
-<li>
-<p>점수가 가장 낮았던 모의고사를 90분 타이머로 다시 풉니다.</p>
-</li>
+<li><code>sklearn.metric</code>은 없는 모듈입니다. <code>sklearn.metrics</code>이고 <code>ModuleNotFoundError</code>가 납니다.</li>
+<li><code>dt_model.predict(X_train)</code>은 <code>X_valid</code>로 바꿉니다. 검증 성능을 구하므로 검증 특성으로 예측합니다.</li>
+<li><code>mean_absolute_error(y_train, rf_pred)</code>의 정답은 <code>y_valid</code>입니다. 길이가 달라 <code>ValueError</code>가 납니다.</li>
+<li><code>r2_score(rf_pred, y_valid)</code>는 순서가 바뀌었습니다. 오류 없이 실행되지만 R2 값이 달라지므로 가장 놓치기 쉽습니다. 출력이 지문의 0.891과 같은지 확인합니다.</li>
+<li>고친 뒤 출력은 <code>DecisionTree MAE: 23.129 R2: 0.776</code>, <code>RandomForest MAE: 16.407 R2: 0.891</code>입니다.</li>
+<li>MAE는 작을수록, R2는 클수록 좋은 모델입니다. 두 지표 모두 랜덤포레스트가 낫고, <code>답안12 = 'RandomForest'</code>입니다.</li>
+<li>MAE는 타깃과 같은 단위(kWh)이므로 평균적으로 몇 kWh 틀리는지로 읽습니다.</li>
+</ul></div></section>
+<section class="slide" data-title="정리" aria-label="24 / 29"><div class="slide__inner"><h2>정리</h2>
+<ul>
+<li>연속형 타깃에서는 <code>stratify</code>를 쓰지 않고, 모델은 <code>Regressor</code>, 출력층은 <code>Dense(1)</code>, 손실은 <code>mse</code>, 지표는 <code>mae</code>입니다.</li>
+<li>평가는 검증 데이터로 MAE와 R2를 <code>(정답, 예측)</code> 순서로 구합니다.</li>
+<li>빈칸은 변수 이름, 인자 이름, 바로 뒤에 붙은 옵션(<code>drop=True</code>), 지문의 설명에서 알아냅니다.</li>
+<li>Q5의 순서는 사분위수 → 울타리 → 이상치 인덱스 → <code>drop</code> → <code>reset_index(drop=True)</code>입니다.</li>
+<li>Q6은 수치형은 중앙값, 범주형은 최빈값(<code>mode()[0]</code>)으로 채웁니다.</li>
+<li>오류 정정은 없는 이름, 학습용과 검증용 데이터 혼동, <code>fit_transform</code>과 <code>transform</code> 혼동, 정렬 방향, <code>axis</code>를 지문 조건과 한 줄씩 대조합니다.</li>
+<li>새 입력은 <code>get_dummies</code>, <code>reindex(columns=X.columns, fill_value=0)</code>, <code>scaler.transform</code> 순서로 학습 때와 같게 변환하고 <code>fit</code>은 다시 하지 않습니다.</li>
+</ul></div></section>
+<section class="slide" data-title="다음 회차 준비" aria-label="25 / 29"><div class="slide__inner"><h2>다음 회차 준비</h2>
+<p>다음은 12회차, 모의고사 4회(회귀, 배달 소요 시간 예측)입니다.</p>
+<ul>
+<li><a target="_blank" rel="noopener" href="https://newids.github.io/dl4aice/mock04.html">모의고사 4회</a>를 90분 타이머로 풀고 점수와 틀린 문항을 기록해 옵니다.</li>
+<li>이번 회차에서 틀린 문항의 고칠 곳이나 빈칸 답을 줄 번호와 함께 적어 옵니다.</li>
+<li>3회와 4회는 둘 다 회귀이므로 달라지는 점(층 구성의 표기, 활성화 함수, 변수 이름)을 지문에서 직접 확인합니다.</li>
 <li><a target="_blank" rel="noopener" href="https://newids.github.io/dl4aice/appendix.html">부록 A 외워야 하는 코드</a>의 기억 연습을 복습 일정(1, 3, 7, 14, 30일 간격)에 따라 진행합니다.</li>
-<li>치트시트로 문제 유형별 코드의 뼈대를 점검합니다.</li>
-<li>응시 전에 KT AICE 공식 공지에서 일정, 문항 구성, 허용 자료를 확인합니다.</li>
 </ul></div></section>
-<section class="slide" data-title="토론 질문" aria-label="24 / 26"><div class="slide__inner"><h2>토론 질문</h2>
+<section class="slide" data-title="토론 질문" aria-label="26 / 29"><div class="slide__inner"><h2>토론 질문</h2>
 <ol>
-<li>같은 파이프라인에서 분류와 회귀 사이에 바뀌는 것과 바뀌지 않는 것을 하나씩 꼽고, 시험장에서 이 둘을 어떻게 구분해 확인하겠습니까?</li>
-<li>Q3에서 <code>temperature</code>는 타깃과의 상관이 -0.0159로 거의 0입니다. 그래도 특성에서 빼지 않는 이유는 무엇입니까?</li>
-<li>남은 기간에 가장 먼저 보강할 파트는 어디이고, 세 회차의 기록에서 어떤 근거로 그렇게 판단했습니까?</li>
+<li>빈칸 문항에서 주변 코드만 보고 빈칸을 알아낼 때, 이번 Q4와 Q5에서 어떤 단서(변수 이름, 인자, 뒤에 붙은 옵션)가 가장 도움이 되었습니까?</li>
+<li>새 입력 한 건을 예측할 때 <code>get_dummies</code>, <code>reindex</code>, <code>transform</code>을 각각 빼면 어떤 문제가 생기는지 말해 봅시다. 실제 업무에서 이 순서를 지키지 않으면 어떤 결과가 나옵니까?</li>
+<li>검증 MAE가 16.407(랜덤포레스트)과 15.627(딥러닝)로 비슷할 때 어느 모델을 고르겠습니까? 고를 때 MAE와 R2 외에 무엇을 더 확인하겠습니까?</li>
 </ol></div></section>
-<section class="slide" data-title="예상 질문과 답 (1)" aria-label="25 / 26"><div class="slide__inner"><h2>예상 질문과 답 (1)</h2>
-<p><strong>Q1.</strong> 회귀에서 <code>stratify</code>를 쓰면 어떻게 됩니까?
-답: <code>energy_kwh</code>는 연속값이라 같은 값이 거의 없어 계층 분할을 시도하면 <code>ValueError</code>가 나거나 무의미합니다. 이 문항은 <code>stratify</code> 사용을 금지하는 규칙을 둡니다.</p>
-<p><strong>Q2.</strong> Q14에서는 왜 <code>drop_first=True</code>를 쓰지 않습니까?
-답: 한 행짜리 샘플에서는 유일한 범주가 "첫 번째"라서 지워집니다. 그러면 입력한 <code>line_B</code>, <code>shift_night</code>가 사라져 기준 범주 조건으로 잘못 예측하므로, <code>get_dummies</code> 후 <code>reindex(fill_value=0)</code>로 학습 컬럼에 맞춥니다.</p>
-<p><strong>Q3.</strong> 회귀 출력층에 활성화 함수를 두면 왜 안 됩니까?
-답: 에너지 사용량은 수백 kWh의 연속값인데 <code>sigmoid</code>나 <code>softmax</code>는 출력 범위를 제한합니다. <code>Dense(1)</code>은 기본이 선형 출력이라 어떤 실수값도 낼 수 있습니다.</p></div></section>
-<section class="slide" data-title="예상 질문과 답 (2)" aria-label="26 / 26"><div class="slide__inner"><h2>예상 질문과 답 (2)</h2>
-<p><strong>Q4.</strong> 머신러닝 문항은 스케일링하지 않은 데이터를 쓰는데 모의고사 1, 2회와 왜 다릅니까?
-답: 트리 계열은 값의 대소 비교로 분기하므로 스케일링이 필요 없고, 이 회차 문항이 <code>X_train</code>, <code>X_test</code> 사용을 안내합니다. 어느 쪽이든 학습과 예측에 같은 종류의 데이터를 써야 하고, 문항 지시를 그대로 따릅니다.</p>
-<p><strong>Q5.</strong> Q5에서 이상치를 12개만 지웠는데 왜 31행이 줄어듭니까?
-답: 극단값 12개 외에, 정상 분포의 양 끝 값 19개도 IQR 경계(약 288~713) 밖이라 함께 제거됩니다. 그래서 2000행이 1969행이 됩니다.</p>
-<p><strong>Q6.</strong> 학습 loss가 검증 loss보다 높게 나와도 과적합이 아닙니까?
-답: 학습 <code>loss</code>는 Dropout이 켜진 상태에서 계산되므로 <code>val_loss</code>보다 높게 나올 수 있습니다. 검증 곡선이 상승으로 바뀌는지를 봅니다. 이 모범 답안에서는 val 곡선이 상승 전환하지 않아 심한 과적합 징후가 없었습니다.</p></div></section>
+<section class="slide" data-title="예상 질문과 답 (1)" aria-label="27 / 29"><div class="slide__inner"><h2>예상 질문과 답 (1)</h2>
+<p><strong>Q1.</strong> Q8에서 <code>stratify=y</code>를 쓰면 안 되는 이유는 무엇입니까?
+답: 층화 추출은 클래스 비율을 맞추는 기능인데, 연속형 타깃에는 비율을 맞출 범주가 없어 오류가 납니다. Q8의 채점 규칙도 <code>stratify</code>를 금지합니다.</p>
+<p><strong>Q2.</strong> Q5에서 <code>drop(outlier_idx)</code> 대신 <code>lower</code>와 <code>upper</code>를 넣으면 안 됩니까?
+답: <code>drop</code>의 첫 인자는 삭제할 행의 인덱스입니다. <code>lower</code>, <code>upper</code>는 경계값(숫자 하나)이므로 행이 삭제되지 않거나 오류가 납니다. 조건에 맞는 행의 <code>.index</code>를 모은 <code>outlier_idx</code>를 넘깁니다.</p>
+<p><strong>Q3.</strong> Q6에서 <code>mode()</code> 뒤에 <code>[0]</code>을 붙이는 이유는 무엇입니까?
+답: <code>mode()</code>는 최빈값이 여러 개일 수 있어 값 하나가 아니라 Series를 돌려줍니다. <code>[0]</code>으로 첫 값을 꺼내 <code>fillna</code>에 넣어야 결측치가 모두 채워집니다.</p></div></section>
+<section class="slide" data-title="예상 질문과 답 (2)" aria-label="28 / 29"><div class="slide__inner"><h2>예상 질문과 답 (2)</h2>
+<p><strong>Q4.</strong> Q9에서 일부만 고치면 어떻게 됩니까?
+답: 코드가 실행되더라도 출력값이 달라져 <code>답안9</code>가 틀립니다. 검증 데이터에 <code>fit_transform</code>을 쓴 코드의 출력은 3.0이고 올바른 값은 2.96입니다. 클래스 이름, <code>fit_transform(X_train)</code>, <code>transform(X_valid)</code> 세 곳을 모두 고칩니다.</p>
+<p><strong>Q5.</strong> Q11에서 <code>답안11</code>에 중요도 값(0.430843)을 적으면 안 됩니까?
+답: 지문은 중요도가 가장 큰 변수의 이름을 문자열로 저장하라고 했습니다. <code>'production_units'</code>를 적습니다.</p>
+<p><strong>Q6.</strong> Q13에서 Dropout을 Dense 64 다음에 두면 안 됩니까?
+답: 지문의 층 순서가 Dense 32 다음 Dropout입니다. 위치가 다르면 <code>summary()</code>의 출력이 달라지고 채점 규칙에도 맞지 않습니다.</p></div></section>
+<section class="slide" data-title="예상 질문과 답 (3)" aria-label="29 / 29"><div class="slide__inner"><h2>예상 질문과 답 (3)</h2>
+<p><strong>Q7.</strong> Q14에서 <code>reindex</code> 없이 <code>get_dummies</code> 결과를 바로 <code>scaler.transform</code>에 넣으면 어떻게 됩니까?
+답: 새 입력은 한 건이라 <code>line_B</code>, <code>shift_night</code>만 생겨 컬럼 수와 순서가 학습 때와 다릅니다. <code>scaler.transform</code>이 오류를 내거나 값이 엉뚱한 컬럼에 적용됩니다.</p>
+<p><strong>Q8.</strong> Q14의 MAE 값이 지문과 조금 다르게 나오면 오답입니까?
+답: 지문이 딥러닝 학습 결과는 실행 환경에 따라 소수점 아래가 조금 다를 수 있다고 밝혔습니다. 코드의 구조(검증 데이터 예측, <code>(정답, 예측)</code> 순서, 반올림 자릿수)를 지문대로 맞추면 됩니다.</p>
+<p><strong>Q9.</strong> 평가에서 R2만 보면 안 됩니까?
+답: R2는 타깃의 변동 중 모델이 설명한 비율이라 단위가 없고, MAE는 평균적으로 몇 kWh 틀리는지를 알려 줍니다. 이 시험은 두 지표를 함께 출력하도록 요구합니다.</p></div></section>
 </main>
 <div class="meter" aria-hidden="true"><span></span></div>
 <nav class="bar" aria-label="슬라이드 이동">
@@ -667,34 +773,37 @@ new_pred = model.predict(&lt; blank14-7 &gt;)
 <button class="btn" type="button" data-next aria-label="다음 슬라이드">&#8594;</button>
 </nav>
 <div class="ov" role="dialog" aria-label="슬라이드 목록">
-<div class="ov__head"><h2>11회차 — 모의고사 3회 리뷰 (회귀)</h2><span><a class="btn" href="10-mock02.html" title="이전 회차">이전 회차</a> <a class="btn" href="12-mock04.html" title="다음 회차">다음 회차</a> <button class="btn" type="button" data-close>닫기</button></span></div>
+<div class="ov__head"><h2>11회차 — 모의고사 3회 리뷰 (회귀, 공식 샘플 형식)</h2><span><a class="btn" href="10-mock02.html" title="이전 회차">이전 회차</a> <a class="btn" href="12-mock04.html" title="다음 회차">다음 회차</a> <button class="btn" type="button" data-close>닫기</button></span></div>
 <ol class="ov__grid">
-<li><button class="ov__item" type="button"><span class="ov__no">1</span><span>11회차 — 모의고사 3회 리뷰 (회귀)</span></button></li>
+<li><button class="ov__item" type="button"><span class="ov__no">1</span><span>11회차 — 모의고사 3회 리뷰 (회귀, 공식 샘플 형식)</span></button></li>
 <li><button class="ov__item" type="button"><span class="ov__no">2</span><span>오늘의 목표</span></button></li>
 <li><button class="ov__item" type="button"><span class="ov__no">3</span><span>진행 순서</span></button></li>
 <li><button class="ov__item" type="button"><span class="ov__no">4</span><span>시험 구성 (3분)</span></button></li>
-<li><button class="ov__item" type="button"><span class="ov__no">5</span><span>점수 공유 (4분)</span></button></li>
-<li><button class="ov__item" type="button"><span class="ov__no">6</span><span>파트 1: 탐색·전처리 (Q1–7, 40점)</span></button></li>
-<li><button class="ov__item" type="button"><span class="ov__no">7</span><span>파트 2: 머신러닝 (Q8–10, 22점)</span></button></li>
-<li><button class="ov__item" type="button"><span class="ov__no">8</span><span>파트 3: 딥러닝 모델링 (Q11–13, 26점)</span></button></li>
-<li><button class="ov__item" type="button"><span class="ov__no">9</span><span>파트 4: 딥러닝 추론 (Q14, 12점)</span></button></li>
-<li><button class="ov__item" type="button"><span class="ov__no">10</span><span>모의고사 2회와 달라진 점</span></button></li>
-<li><button class="ov__item" type="button"><span class="ov__no">11</span><span>자세히 보는 문항: Q5 IQR 이상치 제거</span></button></li>
-<li><button class="ov__item" type="button"><span class="ov__no">12</span><span>자세히 보는 문항: Q6 범주형 인코딩</span></button></li>
-<li><button class="ov__item" type="button"><span class="ov__no">13</span><span>자세히 보는 문항: Q7 분리와 스케일링</span></button></li>
-<li><button class="ov__item" type="button"><span class="ov__no">14</span><span>자세히 보는 문항: Q11 회귀 모델과 compile</span></button></li>
-<li><button class="ov__item" type="button"><span class="ov__no">15</span><span>자세히 보는 문항: Q12 콜백과 fit</span></button></li>
-<li><button class="ov__item" type="button"><span class="ov__no">16</span><span>자세히 보는 문항: Q14 평가와 신규 운영 조건 예측</span></button></li>
-<li><button class="ov__item" type="button"><span class="ov__no">17</span><span>정적 채점에서 주의할 점 (2분)</span></button></li>
-<li><button class="ov__item" type="button"><span class="ov__no">18</span><span>함께 풀기 1: Q13 학습 곡선 시각화 (2분)</span></button></li>
-<li><button class="ov__item" type="button"><span class="ov__no">19</span><span>함께 풀기 2: Q14 평가와 신규 운영 조건 예측 (4분)</span></button></li>
-<li><button class="ov__item" type="button"><span class="ov__no">20</span><span>함께 풀기 — 답과 이유 (Q13)</span></button></li>
-<li><button class="ov__item" type="button"><span class="ov__no">21</span><span>함께 풀기 — 답과 이유 (Q14)</span></button></li>
-<li><button class="ov__item" type="button"><span class="ov__no">22</span><span>정리</span></button></li>
-<li><button class="ov__item" type="button"><span class="ov__no">23</span><span>다음 회차 준비</span></button></li>
-<li><button class="ov__item" type="button"><span class="ov__no">24</span><span>토론 질문</span></button></li>
-<li><button class="ov__item" type="button"><span class="ov__no">25</span><span>예상 질문과 답 (1)</span></button></li>
-<li><button class="ov__item" type="button"><span class="ov__no">26</span><span>예상 질문과 답 (2)</span></button></li>
+<li><button class="ov__item" type="button"><span class="ov__no">5</span><span>공식 샘플 형식 복습 (1분)</span></button></li>
+<li><button class="ov__item" type="button"><span class="ov__no">6</span><span>점수 공유 (3분)</span></button></li>
+<li><button class="ov__item" type="button"><span class="ov__no">7</span><span>연속형 타깃에서 달라지는 점 (3분)</span></button></li>
+<li><button class="ov__item" type="button"><span class="ov__no">8</span><span>파트 1: 데이터 분석 (Q1–4, 20점)</span></button></li>
+<li><button class="ov__item" type="button"><span class="ov__no">9</span><span>파트 2: 데이터 전처리 (Q5–9, 30점)</span></button></li>
+<li><button class="ov__item" type="button"><span class="ov__no">10</span><span>파트 3: AI 모델링 (Q10–14, 50점)</span></button></li>
+<li><button class="ov__item" type="button"><span class="ov__no">11</span><span>Q4 빈칸: 주변 코드에서 알아내기 (7점)</span></button></li>
+<li><button class="ov__item" type="button"><span class="ov__no">12</span><span>Q5 빈칸: IQR 울타리와 인덱스로 행 삭제 (6점)</span></button></li>
+<li><button class="ov__item" type="button"><span class="ov__no">13</span><span>Q5 출력 읽기와 Q6 결측치 처리</span></button></li>
+<li><button class="ov__item" type="button"><span class="ov__no">14</span><span>오류 정정 Q7: 원-핫 인코딩 (6점)</span></button></li>
+<li><button class="ov__item" type="button"><span class="ov__no">15</span><span>오류 정정 Q9: 스케일링 (6점)</span></button></li>
+<li><button class="ov__item" type="button"><span class="ov__no">16</span><span>오류 정정 Q11: 변수 중요도 (8점)</span></button></li>
+<li><button class="ov__item" type="button"><span class="ov__no">17</span><span>Q13 딥러닝 회귀 모델 (14점)</span></button></li>
+<li><button class="ov__item" type="button"><span class="ov__no">18</span><span>Q14 모델 성능 평가 및 시뮬레이션 (1) 평가 (10점)</span></button></li>
+<li><button class="ov__item" type="button"><span class="ov__no">19</span><span>Q14 (2) 새 입력 한 건 예측: 전처리 세 단계</span></button></li>
+<li><button class="ov__item" type="button"><span class="ov__no">20</span><span>함께 풀기 1: Q14 시뮬레이션 (3분)</span></button></li>
+<li><button class="ov__item" type="button"><span class="ov__no">21</span><span>함께 풀기 1 — 답과 이유 (Q14)</span></button></li>
+<li><button class="ov__item" type="button"><span class="ov__no">22</span><span>함께 풀기 2: Q12 두 모델의 검증 성능 비교 (3분)</span></button></li>
+<li><button class="ov__item" type="button"><span class="ov__no">23</span><span>함께 풀기 2 — 답과 이유 (Q12)</span></button></li>
+<li><button class="ov__item" type="button"><span class="ov__no">24</span><span>정리</span></button></li>
+<li><button class="ov__item" type="button"><span class="ov__no">25</span><span>다음 회차 준비</span></button></li>
+<li><button class="ov__item" type="button"><span class="ov__no">26</span><span>토론 질문</span></button></li>
+<li><button class="ov__item" type="button"><span class="ov__no">27</span><span>예상 질문과 답 (1)</span></button></li>
+<li><button class="ov__item" type="button"><span class="ov__no">28</span><span>예상 질문과 답 (2)</span></button></li>
+<li><button class="ov__item" type="button"><span class="ov__no">29</span><span>예상 질문과 답 (3)</span></button></li>
 </ol>
 <p class="help"><kbd>→</kbd> <kbd>Space</kbd> 다음 · <kbd>←</kbd> 이전 · <kbd>Home</kbd> <kbd>End</kbd> 처음/끝 · <kbd>O</kbd> 목록 · <kbd>F</kbd> 전체 화면 · <kbd>T</kbd> 명암 · <kbd>R</kbd> 타이머 초기화 · 인쇄하면 한 장에 한 슬라이드씩 PDF로 저장됩니다.</p>
 </div>

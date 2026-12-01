@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>12회차 — 모의고사 4회 리뷰 (회귀, 공식 샘플 형식) — 스터디 발표 자료</title>
+<title>12회차 — 모의고사 4회 리뷰 (회귀) — 스터디 발표 자료</title>
 <style>
 :root {
   color-scheme: light;
@@ -140,7 +140,7 @@ kbd { font-family: var(--mono); font-size: 0.9em; padding: 0.05em 0.4em; border:
 </head>
 <body data-minutes="35">
 <main class="deck" aria-live="polite">
-<section class="slide slide--title" data-title="12회차 — 모의고사 4회 리뷰 (회귀, 공식 샘플 형식)" aria-label="1 / 27"><div class="slide__inner"><h1>12회차 — 모의고사 4회 리뷰 (회귀, 공식 샘플 형식)</h1>
+<section class="slide slide--title" data-title="12회차 — 모의고사 4회 리뷰 (회귀)" aria-label="1 / 27"><div class="slide__inner"><h1>12회차 — 모의고사 4회 리뷰 (회귀)</h1>
 <ul>
 <li>범위: <a target="_blank" rel="noopener" href="https://newids.github.io/dl4aice/mock04.html">모의고사 4회</a> (배달 소요 시간 예측, 14문항)</li>
 <li>발표 35분 안팎 + 질의응답 20분</li>
@@ -148,7 +148,7 @@ kbd { font-family: var(--mono); font-size: 0.9em; padding: 0.05em 0.4em; border:
 </ul></div></section>
 <section class="slide" data-title="오늘의 목표" aria-label="2 / 27"><div class="slide__inner"><h2>오늘의 목표</h2>
 <ol>
-<li>모의고사 1~3회와 달라진 공식 샘플 형식(세 파트의 배점, 세 가지 문항 유형, <code>답안N</code> 변수, 지문에 실린 출력, 글로 주어진 층 구성)을 정리합니다.</li>
+<li>공식 샘플 형식(세 파트의 배점, 세 가지 문항 유형, <code>답안N</code> 변수, 지문에 실린 출력, 글로 주어진 층 구성)을 이 회차의 문항으로 다시 확인합니다.</li>
 <li>14문항을 파트별로 훑고, 오류 정정 문항(Q9, Q11, Q12)과 딥러닝 문항(Q13)에서 무엇을 고쳐야 하는지 확인합니다.</li>
 <li>출력에서 <code>답안N</code> 값을 읽는 방법을 익히고, 빈칸 채우기와 오류 정정 문항을 한 문항씩 함께 풉니다.</li>
 </ol></div></section>
@@ -169,7 +169,7 @@ kbd { font-family: var(--mono); font-size: 0.9em; padding: 0.05em 0.4em; border:
 </tr>
 <tr>
 <td>시험 구성과 형식</td>
-<td>시나리오, 데이터, 세 파트, 이전 회차와 달라진 점</td>
+<td>시나리오, 데이터, 세 파트, 문항 유형의 배치</td>
 <td>4분</td>
 </tr>
 <tr>
@@ -252,44 +252,38 @@ kbd { font-family: var(--mono); font-size: 0.9em; padding: 0.05em 0.4em; border:
 </tbody>
 </table>
 <p>문항 수, 배점, 오픈북 정책은 회차마다 다를 수 있으므로 응시 전에 KT AICE 공식 공지를 확인합니다.</p></div></section>
-<section class="slide" data-title="모의고사 1~3회와 달라진 점" aria-label="5 / 27"><div class="slide__inner"><h2>모의고사 1~3회와 달라진 점</h2>
+<section class="slide" data-title="이 회차에서 눈여겨볼 형식" aria-label="5 / 27"><div class="slide__inner"><h2>이 회차에서 눈여겨볼 형식</h2>
+<p>형식은 모의고사 1~3회와 같습니다. 이 회차에서 달라지는 것은 변수 이름과 문항 유형의 배치입니다.</p>
 <table>
 <thead>
 <tr>
 <th>항목</th>
-<th>모의고사 1~3회</th>
-<th>모의고사 4회 (공식 샘플 형식)</th>
+<th>모의고사 4회</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>구성</td>
-<td>탐색·전처리, 머신러닝, 딥러닝 등 회차별 구분</td>
 <td>데이터 분석 20점, 데이터 전처리 30점, AI 모델링 50점</td>
 </tr>
 <tr>
 <td>문항 유형</td>
-<td>모든 문항이 빈칸 채우기</td>
-<td>코드 작성, 오류 정정, 빈칸 채우기</td>
+<td>코드 작성 9문항, 오류 정정 3문항, 빈칸 채우기 2문항</td>
 </tr>
 <tr>
 <td>값 저장</td>
-<td>변수에 결과 객체를 저장</td>
 <td><code>답안3</code>, <code>답안6_1</code>, <code>답안9</code>처럼 읽은 값이나 빈칸에 넣은 말을 변수에 저장</td>
 </tr>
 <tr>
 <td>출력</td>
-<td>직접 실행해 확인</td>
 <td>지문에 실행 결과가 실려 있고, 거기서 값을 읽음</td>
 </tr>
 <tr>
 <td>딥러닝 층</td>
-<td>문항 요구를 읽고 직접 구성</td>
 <td>층 구성이 <code>입력 → Dense 64 (selu) → …</code> 형태로 지문에 제시됨</td>
 </tr>
 <tr>
 <td>변수 이름</td>
-<td><code>df</code>, <code>X_test</code></td>
 <td><code>orders</code>, <code>orders_temp</code>, <code>orders_na</code>, <code>orders_preset</code>, <code>X_valid</code></td>
 </tr>
 </tbody>
@@ -714,13 +708,13 @@ print('RandomForest MAE:', round(rf_mae, 3))
 <button class="btn" type="button" data-next aria-label="다음 슬라이드">&#8594;</button>
 </nav>
 <div class="ov" role="dialog" aria-label="슬라이드 목록">
-<div class="ov__head"><h2>12회차 — 모의고사 4회 리뷰 (회귀, 공식 샘플 형식)</h2><span><a class="btn" href="11-mock03.html" title="이전 회차">이전 회차</a> <a class="btn" href="13-mock05.html" title="다음 회차">다음 회차</a> <button class="btn" type="button" data-close>닫기</button></span></div>
+<div class="ov__head"><h2>12회차 — 모의고사 4회 리뷰 (회귀)</h2><span><a class="btn" href="11-mock03.html" title="이전 회차">이전 회차</a> <a class="btn" href="13-mock05.html" title="다음 회차">다음 회차</a> <button class="btn" type="button" data-close>닫기</button></span></div>
 <ol class="ov__grid">
-<li><button class="ov__item" type="button"><span class="ov__no">1</span><span>12회차 — 모의고사 4회 리뷰 (회귀, 공식 샘플 형식)</span></button></li>
+<li><button class="ov__item" type="button"><span class="ov__no">1</span><span>12회차 — 모의고사 4회 리뷰 (회귀)</span></button></li>
 <li><button class="ov__item" type="button"><span class="ov__no">2</span><span>오늘의 목표</span></button></li>
 <li><button class="ov__item" type="button"><span class="ov__no">3</span><span>진행 순서</span></button></li>
 <li><button class="ov__item" type="button"><span class="ov__no">4</span><span>시험 구성 (4분)</span></button></li>
-<li><button class="ov__item" type="button"><span class="ov__no">5</span><span>모의고사 1~3회와 달라진 점</span></button></li>
+<li><button class="ov__item" type="button"><span class="ov__no">5</span><span>이 회차에서 눈여겨볼 형식</span></button></li>
 <li><button class="ov__item" type="button"><span class="ov__no">6</span><span>점수 공유 (3분)</span></button></li>
 <li><button class="ov__item" type="button"><span class="ov__no">7</span><span>문항 유형 세 가지</span></button></li>
 <li><button class="ov__item" type="button"><span class="ov__no">8</span><span>파트 1: 데이터 분석 (Q1–4, 20점)</span></button></li>
