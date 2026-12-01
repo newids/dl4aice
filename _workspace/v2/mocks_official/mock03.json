@@ -1,0 +1,1841 @@
+{
+  "id": "mock03",
+  "title": "실전 모의고사 3회 — 회귀: 스마트팩토리 에너지 소비량 예측",
+  "format": "official_sample",
+  "task_type": "regression",
+  "parts": [
+    {
+      "id": "analysis",
+      "label": "데이터 분석 (20점)",
+      "questions": [
+        1,
+        2,
+        3,
+        4
+      ]
+    },
+    {
+      "id": "preprocess",
+      "label": "데이터 전처리 (30점)",
+      "questions": [
+        5,
+        6,
+        7,
+        8,
+        9
+      ]
+    },
+    {
+      "id": "modeling",
+      "label": "AI 모델링 (50점)",
+      "questions": [
+        10,
+        11,
+        12,
+        13,
+        14
+      ]
+    }
+  ],
+  "scenario": "스마트팩토리를 운영하는 제조사가 근무조별 에너지 소비량(kWh)을 미리 예측해 전력 계약과 설비 가동 계획에 반영하려고 합니다. 공장 운영 기록에는 생산 라인, 근무조, 생산량, 설비 부하율, 공장 내부 온도와 습도, 설비 가동 시간이 들어 있습니다. 데이터를 탐색하고 전처리한 뒤, 머신러닝 모델과 딥러닝 모델로 에너지 소비량을 예측하고 새로운 운영 조건의 소비량도 예측하세요.",
+  "dataset": {
+    "file": "factory_energy.csv",
+    "target": "energy_kwh",
+    "description": "근무조 단위 공장 운영 기록 2,000건. 타깃 energy_kwh 는 연속형(kWh)이며 생산량·부하율·온도·가동 시간과 부분적으로 비선형 관계가 있습니다. temperature(수치형)와 shift(범주형)에 각각 약 3% 의 결측이 있고, production_units 에는 센서 오류로 보이는 극단값이 12건 섞여 있습니다.",
+    "columns": [
+      {
+        "name": "record_id",
+        "dtype": "string",
+        "desc": "기록 식별자 (예측에 쓰지 않음)"
+      },
+      {
+        "name": "line",
+        "dtype": "string",
+        "desc": "생산 라인 (A / B / C)"
+      },
+      {
+        "name": "shift",
+        "dtype": "string",
+        "desc": "근무조 (day / evening / night), 결측 있음"
+      },
+      {
+        "name": "production_units",
+        "dtype": "int",
+        "desc": "근무조 생산량(개), 극단값 포함"
+      },
+      {
+        "name": "machine_load",
+        "dtype": "float",
+        "desc": "설비 평균 부하율(%)"
+      },
+      {
+        "name": "temperature",
+        "dtype": "float",
+        "desc": "공장 내부 평균 온도(섭씨), 결측 있음"
+      },
+      {
+        "name": "humidity",
+        "dtype": "float",
+        "desc": "평균 습도(%)"
+      },
+      {
+        "name": "run_hours",
+        "dtype": "float",
+        "desc": "설비 가동 시간(시간)"
+      },
+      {
+        "name": "energy_kwh",
+        "dtype": "float",
+        "desc": "타깃: 에너지 소비량(kWh)"
+      }
+    ],
+    "setup_code": "import tensorflow as tf\nimport numpy as np\nimport pandas as pd\n\nrng = np.random.default_rng(42)\nn = 2000\n\nrecord_id = [f'R{i:05d}' for i in range(1, n + 1)]\nline = rng.choice(['A', 'B', 'C'], n, p=[0.40, 0.35, 0.25])\nshift = rng.choice(['day', 'evening', 'night'], n, p=[0.40, 0.35, 0.25])\nproduction_units = np.round(rng.normal(500, 80, n).clip(200, 800)).astype(int)\nmachine_load = np.round(rng.uniform(30, 95, n), 1)\ntemperature = np.round(rng.normal(22, 5, n), 1)\nhumidity = np.round(rng.uniform(30, 80, n), 1)\nrun_hours = np.round(rng.uniform(4, 8, n), 1)\n\nline_effect = pd.Series(line).map({'A': 0, 'B': 25, 'C': -20}).to_numpy()\nshift_effect = pd.Series(shift).map({'day': 0, 'evening': 12, 'night': -10}).to_numpy()\n\nenergy_kwh = (\n    80\n    + 0.45 * production_units\n    + 1.2 * machine_load\n    + 0.025 * (machine_load - 60) ** 2\n    + 0.35 * (temperature - 22) ** 2\n    + 0.15 * (humidity - 55)\n    + 18 * run_hours\n    + 0.0006 * production_units * machine_load\n    + line_effect\n    + shift_effect\n    + rng.normal(0, 12, n)\n)\nenergy_kwh = np.round(energy_kwh, 1)\n\ndf_raw = pd.DataFrame({\n    'record_id': record_id,\n    'line': line,\n    'shift': shift,\n    'production_units': production_units,\n    'machine_load': machine_load,\n    'temperature': temperature,\n    'humidity': humidity,\n    'run_hours': run_hours,\n    'energy_kwh': energy_kwh,\n})\n\nout_idx = rng.choice(n, size=12, replace=False)\ndf_raw.loc[out_idx, 'production_units'] = rng.integers(1500, 2500, 12)\ndf_raw.loc[rng.choice(n, size=int(n * 0.03), replace=False), 'temperature'] = np.nan\ndf_raw.loc[rng.choice(n, size=int(n * 0.03), replace=False), 'shift'] = np.nan\n\ndf_raw.to_csv('factory_energy.csv', index=False)\nprint('데이터 파일 생성 완료: factory_energy.csv', df_raw.shape)\n"
+  },
+  "variables": [
+    {
+      "name": "energy",
+      "role": "원본 데이터프레임 (2번)"
+    },
+    {
+      "name": "energy_temp",
+      "role": "이상치 행·record_id 삭제 후 (5번)"
+    },
+    {
+      "name": "energy_na",
+      "role": "결측치를 채운 후 (6번)"
+    },
+    {
+      "name": "energy_preset",
+      "role": "원-핫 인코딩 후 (7번)"
+    },
+    {
+      "name": "X",
+      "role": "특성 (energy_kwh 제외)"
+    },
+    {
+      "name": "y",
+      "role": "타깃 energy_kwh"
+    },
+    {
+      "name": "X_train",
+      "role": "학습 특성 (80%)"
+    },
+    {
+      "name": "X_valid",
+      "role": "검증 특성 (20%)"
+    },
+    {
+      "name": "y_train",
+      "role": "학습 정답"
+    },
+    {
+      "name": "y_valid",
+      "role": "검증 정답"
+    },
+    {
+      "name": "scaler",
+      "role": "StandardScaler (학습 데이터로만 학습)"
+    },
+    {
+      "name": "X_train_scaled",
+      "role": "스케일링된 학습 특성"
+    },
+    {
+      "name": "X_valid_scaled",
+      "role": "스케일링된 검증 특성"
+    },
+    {
+      "name": "dt_model",
+      "role": "DecisionTreeRegressor"
+    },
+    {
+      "name": "rf_model",
+      "role": "RandomForestRegressor"
+    },
+    {
+      "name": "dt_pred",
+      "role": "dt_model 의 검증 예측"
+    },
+    {
+      "name": "rf_pred",
+      "role": "rf_model 의 검증 예측"
+    },
+    {
+      "name": "dt_mae",
+      "role": "dt_model 의 검증 MAE"
+    },
+    {
+      "name": "rf_mae",
+      "role": "rf_model 의 검증 MAE"
+    },
+    {
+      "name": "importances",
+      "role": "특성 중요도 Series (11번)"
+    },
+    {
+      "name": "top10",
+      "role": "중요도 상위 10개 (11번)"
+    },
+    {
+      "name": "model",
+      "role": "딥러닝 회귀 모델 (Sequential)"
+    },
+    {
+      "name": "es",
+      "role": "EarlyStopping"
+    },
+    {
+      "name": "history",
+      "role": "model.fit 이 돌려준 학습 기록"
+    },
+    {
+      "name": "nn_pred",
+      "role": "딥러닝 모델의 검증 예측 (14번)"
+    },
+    {
+      "name": "nn_mae",
+      "role": "딥러닝 모델의 검증 MAE (14번)"
+    },
+    {
+      "name": "nn_r2",
+      "role": "딥러닝 모델의 검증 R² (14번)"
+    },
+    {
+      "name": "new_data",
+      "role": "신규 운영 조건 1건 (14번, 주어짐)"
+    },
+    {
+      "name": "new_X",
+      "role": "신규 조건을 학습 특성 구성에 맞춘 것 (14번)"
+    },
+    {
+      "name": "new_scaled",
+      "role": "스케일링한 신규 조건 (14번)"
+    },
+    {
+      "name": "new_pred",
+      "role": "신규 조건의 예측 에너지 소비량 (14번)"
+    }
+  ],
+  "questions": [
+    {
+      "no": 1,
+      "part": "analysis",
+      "title": "라이브러리 불러오기",
+      "points": 3,
+      "minutes": 2,
+      "style": "write",
+      "prompt": "데이터를 다루는 라이브러리를 불러오세요.\n\n- `pandas` 를 `pd` 라는 별칭으로 불러오세요.",
+      "skeleton_code": "# [1번 문항] 여기에 답안코드를 작성하고 실행하세요.\n",
+      "answer_code": "import pandas as pd\n",
+      "validation_rules": [
+        {
+          "type": "token",
+          "value": "import pandas as pd",
+          "label": "pandas 를 pd 로 불러오기",
+          "hint": "`import 라이브러리 as 별칭` 형태로 pandas 를 `pd` 라는 이름으로 불러오세요."
+        }
+      ],
+      "negative_tests": [
+        {
+          "code": "import pandas\n",
+          "reason": "별칭 pd 를 지정하지 않음"
+        },
+        {
+          "code": "import pandas as pds\n",
+          "reason": "별칭이 pd 가 아님"
+        }
+      ],
+      "expected_output": "(출력 없음)",
+      "explanation": "**왜 이렇게 푸는가**\n\n`import pandas as pd` 는 pandas 모듈을 불러오면서 이후 코드에서 `pd` 라는 짧은 이름으로 부르게 합니다. 2번 문항부터 `pd.read_csv`, `pd.get_dummies`, `pd.concat` 처럼 `pd` 를 앞에 붙여 쓰므로 별칭이 정확히 `pd` 여야 합니다.\n\n**자주 틀리는 지점**\n\n- `import pandas` 만 쓰면 `pd` 가 정의되지 않아 2번 문항에서 `NameError` 가 납니다.\n- 별칭 철자가 `pd` 와 다르면 이후 코드의 `pd.` 가 모두 오류가 됩니다."
+    },
+    {
+      "no": 2,
+      "part": "analysis",
+      "title": "CSV 파일 읽기와 앞부분 확인",
+      "points": 4,
+      "minutes": 4,
+      "style": "write",
+      "given_code": "import numpy as np\nimport seaborn as sns\nimport matplotlib.pyplot as plt\n\npd.set_option('display.width', 200)\npd.set_option('display.max_columns', 20)\n",
+      "prompt": "다음 코드는 이미 실행되어 있습니다.\n\n```\nimport numpy as np\nimport seaborn as sns\nimport matplotlib.pyplot as plt\n\npd.set_option('display.width', 200)\npd.set_option('display.max_columns', 20)\n```\n\n공장 운영 기록 `factory_energy.csv` 를 읽어 오세요.\n\n- `pd.read_csv` 로 파일을 읽어 `energy` 변수에 저장하세요.\n- `energy` 의 앞 6개 행을 `print` 로 출력하세요.\n\n이 셀을 올바르게 실행하면 다음과 같이 출력됩니다.\n\n```\n  record_id line    shift  production_units  machine_load  temperature  humidity  run_hours  energy_kwh\n0    R00001    C    night               417          65.4         22.1      63.4        6.0       395.8\n1    R00002    B  evening               380          85.2         20.8      35.2        5.0       518.4\n2    R00003    C    night               608          44.6         27.1      37.5        5.2       501.9\n3    R00004    B  evening               694          31.8         16.5      61.7        5.6       612.6\n4    R00005    A      day               462          32.5         16.8      73.4        6.0       482.4\n5    R00006    C    night               394          38.7         16.9      63.0        5.6       408.5\n```",
+      "skeleton_code": "# [2번 문항] 여기에 답안코드를 작성하고 실행하세요.\n",
+      "answer_code": "energy = pd.read_csv('factory_energy.csv')\nprint(energy.head(6))\n",
+      "validation_rules": [
+        {
+          "type": "call",
+          "callee": "pd.read_csv",
+          "label": "CSV 읽기 → energy",
+          "hint": "`pd.read_csv` 에 파일 이름 문자열을 주고, 결과를 변수 `energy` 에 저장하세요.",
+          "assign": "energy",
+          "params": [
+            {
+              "kw": "filepath_or_buffer",
+              "pos": 0,
+              "value": "'factory_energy.csv'"
+            }
+          ]
+        },
+        {
+          "type": "token",
+          "value": "print(energy.head(6))",
+          "label": "앞 6행 출력",
+          "hint": "DataFrame 의 앞부분을 보는 메서드에 행 개수 6을 주고 `print` 로 출력하세요."
+        }
+      ],
+      "negative_tests": [
+        {
+          "code": "energy = pd.read_csv('factory_energy.csv')\nprint(energy.head())\n",
+          "reason": "head() 의 기본값 5행을 출력함(6행 아님)"
+        },
+        {
+          "code": "df = pd.read_csv('factory_energy.csv')\nprint(df.head(6))\n",
+          "reason": "변수 이름이 energy 가 아님"
+        }
+      ],
+      "expected_output": "  record_id line    shift  production_units  machine_load  temperature  humidity  run_hours  energy_kwh\n0    R00001    C    night               417          65.4         22.1      63.4        6.0       395.8\n1    R00002    B  evening               380          85.2         20.8      35.2        5.0       518.4\n2    R00003    C    night               608          44.6         27.1      37.5        5.2       501.9\n3    R00004    B  evening               694          31.8         16.5      61.7        5.6       612.6\n4    R00005    A      day               462          32.5         16.8      73.4        6.0       482.4\n5    R00006    C    night               394          38.7         16.9      63.0        5.6       408.5",
+      "explanation": "**왜 이렇게 푸는가**\n\n`pd.read_csv(파일 경로)` 는 CSV 를 DataFrame 으로 읽습니다. 지문이 변수 이름을 `energy` 로 정했으므로 이 이름으로 저장해야 이후 문항의 코드가 이어집니다. `head(n)` 은 앞 n개 행을 돌려주며 n 을 주지 않으면 5행입니다. 출력에서 `record_id`, `line`, `shift` 가 문자열 컬럼이고 `energy_kwh` 가 타깃(연속형)임을 확인할 수 있습니다.\n\n**자주 틀리는 지점**\n\n- `head()` 만 쓰면 5행이 출력됩니다. 지문이 6행을 요구하면 `head(6)` 으로 씁니다.\n- 변수 이름을 `df` 처럼 다르게 쓰면 이후 문항의 `energy` 가 정의되지 않습니다.\n- 파일 이름은 따옴표로 감싼 문자열이어야 합니다."
+    },
+    {
+      "no": 3,
+      "part": "analysis",
+      "title": "histplot 으로 에너지 소비량 분포 보기",
+      "points": 6,
+      "minutes": 6,
+      "style": "write",
+      "prompt": "타깃인 에너지 소비량(`energy_kwh`)의 분포를 확인하세요.\n\n- `seaborn` 의 `histplot` 으로 `energy` 의 `energy_kwh` 컬럼 히스토그램을 그리세요. 구간 수는 `bins=30`, 밀도 곡선이 함께 그려지도록 `kde=True` 로 지정하고 `plt.show()` 로 출력하세요.\n- `energy['energy_kwh'].describe()` 를 `print` 로 출력하세요.\n- 출력된 요약 통계에서 **최댓값(max)** 을 읽어 `답안3` 에 저장하세요.\n\n이 셀을 올바르게 실행하면 다음과 같이 출력됩니다.\n\n```\ncount    2000.000000\nmean      530.065850\nstd        59.713798\nmin       348.400000\n25%       489.350000\n50%       529.550000\n75%       570.425000\nmax       732.000000\nName: energy_kwh, dtype: float64\n```",
+      "skeleton_code": "# [3번 문항] 여기에 답안코드를 작성하고 실행하세요.\n",
+      "answer_code": "sns.histplot(data=energy, x='energy_kwh', bins=30, kde=True)\nplt.show()\nprint(energy['energy_kwh'].describe())\n답안3 = 732.0\n",
+      "check_code": "assert abs(답안3 - float(energy['energy_kwh'].max())) < 1e-9, (답안3, energy['energy_kwh'].max())",
+      "validation_rules": [
+        {
+          "type": "any",
+          "rules": [
+            {
+              "type": "call",
+              "callee": "sns.histplot",
+              "label": "histplot 호출",
+              "hint": "`sns.histplot` 에 데이터와 `x='energy_kwh'`, `bins`, `kde` 를 주세요.",
+              "params": [
+                {
+                  "kw": "data",
+                  "value": "energy"
+                },
+                {
+                  "kw": "x",
+                  "value": "'energy_kwh'"
+                },
+                {
+                  "kw": "bins",
+                  "value": "30"
+                },
+                {
+                  "kw": "kde",
+                  "value": "True"
+                }
+              ]
+            },
+            {
+              "type": "call",
+              "callee": "sns.histplot",
+              "label": "histplot 호출",
+              "hint": "`sns.histplot` 에 `x=energy['energy_kwh']`, `bins`, `kde` 를 주세요.",
+              "params": [
+                {
+                  "kw": "x",
+                  "value": "energy['energy_kwh']"
+                },
+                {
+                  "kw": "bins",
+                  "value": "30"
+                },
+                {
+                  "kw": "kde",
+                  "value": "True"
+                }
+              ]
+            }
+          ],
+          "label": "histplot 으로 energy_kwh 분포 그리기",
+          "hint": "`sns.histplot` 에 `energy` 의 `energy_kwh`, `bins=30`, `kde=True` 를 지정하세요."
+        },
+        {
+          "type": "token",
+          "value": "plt.show()",
+          "label": "그래프 출력",
+          "hint": "그래프를 화면에 내보내는 `plt.show()` 를 호출하세요."
+        },
+        {
+          "type": "any",
+          "rules": [
+            {
+              "type": "token",
+              "value": "print(energy['energy_kwh'].describe())",
+              "label": "describe 출력",
+              "hint": "수치 요약 통계를 만드는 메서드를 `print` 로 출력하세요."
+            },
+            {
+              "type": "token",
+              "value": "print(energy.energy_kwh.describe())",
+              "label": "describe 출력",
+              "hint": "수치 요약 통계를 만드는 메서드를 `print` 로 출력하세요."
+            }
+          ],
+          "label": "요약 통계 출력",
+          "hint": "`energy['energy_kwh']` 의 요약 통계를 `print` 로 출력하세요."
+        },
+        {
+          "type": "assign",
+          "var": "답안3",
+          "label": "답안3 (최댓값)",
+          "hint": "출력된 요약 통계의 max 행 값을 적으세요.",
+          "contains": [
+            "732.0",
+            "732"
+          ]
+        }
+      ],
+      "negative_tests": [
+        {
+          "code": "sns.histplot(data=energy, x='energy_kwh', bins=30, kde=True)\nplt.show()\nprint(energy['energy_kwh'].describe())\n답안3 = 348.4\n",
+          "reason": "최댓값이 아닌 최솟값(min)을 저장함"
+        },
+        {
+          "code": "sns.histplot(data=energy, x='production_units', bins=30, kde=True)\nplt.show()\nprint(energy['energy_kwh'].describe())\n답안3 = 732.0\n",
+          "reason": "histplot 에 energy_kwh 가 아닌 다른 컬럼을 사용함"
+        },
+        {
+          "code": "sns.histplot(data=energy, x='energy_kwh', bins=30, kde=True)\nplt.show()\n답안3 = 732.0\n",
+          "reason": "describe() 출력이 없음"
+        },
+        {
+          "code": "sns.histplot(data=energy, x='energy_kwh', bins=30)\nplt.show()\nprint(energy['energy_kwh'].describe())\n답안3 = 732.0\n",
+          "reason": "kde=True 를 지정하지 않음"
+        }
+      ],
+      "expected_output": "count    2000.000000\nmean      530.065850\nstd        59.713798\nmin       348.400000\n25%       489.350000\n50%       529.550000\n75%       570.425000\nmax       732.000000\nName: energy_kwh, dtype: float64",
+      "explanation": "**왜 이렇게 푸는가**\n\n`sns.histplot(data=energy, x='energy_kwh', bins=30, kde=True)` 는 `energy_kwh` 값을 30개 구간으로 나눠 구간별 개수를 막대로 그리고, `kde=True` 로 밀도 곡선을 겹칩니다. 분포가 한쪽으로 치우쳤는지, 봉우리가 몇 개인지 볼 수 있습니다. 막대 높이로는 정확한 값을 읽기 어려우므로 `describe()` 의 count, mean, std, min, 사분위수, max 를 함께 출력합니다. 출력의 max 행은 732.0 이며 이 값을 `답안3` 에 저장합니다.\n\n회귀 문제에서는 타깃이 연속형이므로 `countplot` 이 아니라 `histplot` 으로 분포를 봅니다.\n\n**자주 틀리는 지점**\n\n- `min` 행의 값(348.4)이나 `mean` 행의 값을 최댓값으로 읽는 경우가 있습니다. 지문이 요구한 통계량의 행 이름을 확인하세요.\n- `plt.show()` 를 빠뜨리면 그래프가 출력되지 않을 수 있습니다.\n- `describe()` 를 `print` 없이 마지막 줄이 아닌 위치에 쓰면 출력되지 않습니다."
+    },
+    {
+      "no": 4,
+      "part": "analysis",
+      "title": "상관계수 heatmap 그리기",
+      "points": 7,
+      "minutes": 6,
+      "style": "blank",
+      "prompt": "`energy` 의 수치형 컬럼끼리의 상관계수를 구해 `heatmap` 으로 그립니다. 아래 코드의 빈칸을 채워 실행하세요.\n\n- 문자열 컬럼이 있어도 오류가 나지 않도록 수치형 컬럼만 대상으로 상관계수 행렬을 구해 `corr` 에 저장합니다.\n- 상관계수 값이 칸 안에 글자로 표시되도록 하고(소수 둘째 자리), 색상표는 `coolwarm` 으로 합니다.\n- `< blank4-1 >`, `< blank4-2 >`, `< blank4-3 >` 에 넣은 이름을 문자열로 `답안4_1`, `답안4_2`, `답안4_3` 에 각각 저장하세요.\n\n빈칸에 문자열을 넣을 때는 따옴표를 붙여 입력하세요.",
+      "skeleton_code": "# [4번 문항] 아래 코드의 빈칸을 채우고 실행하세요.\nplt.figure(figsize=(8, 6))\ncorr = energy.< blank4-1 >(numeric_only=True)\nsns.< blank4-2 >(corr, < blank4-3 >=True, fmt='.2f', cmap='coolwarm')\nplt.title('Correlation heatmap')\nplt.show()\n답안4_1 = ''\n답안4_2 = ''\n답안4_3 = ''\n",
+      "answer_code": "plt.figure(figsize=(8, 6))\ncorr = energy.corr(numeric_only=True)\nsns.heatmap(corr, annot=True, fmt='.2f', cmap='coolwarm')\nplt.title('Correlation heatmap')\nplt.show()\n답안4_1 = 'corr'\n답안4_2 = 'heatmap'\n답안4_3 = 'annot'\n",
+      "check_code": "assert corr.shape == (6, 6), corr.shape\nassert (답안4_1, 답안4_2, 답안4_3) == ('corr', 'heatmap', 'annot')",
+      "validation_rules": [
+        {
+          "type": "call",
+          "callee": ".corr",
+          "label": "상관계수 행렬 → corr (수치형만)",
+          "hint": "DataFrame 의 상관계수 메서드에 `numeric_only=True` 를 주고 결과를 `corr` 에 저장하세요.",
+          "assign": "corr",
+          "params": [
+            {
+              "kw": "numeric_only",
+              "value": "True"
+            }
+          ]
+        },
+        {
+          "type": "call",
+          "callee": "sns.heatmap",
+          "label": "heatmap: corr, annot, fmt, cmap",
+          "hint": "`sns.heatmap` 의 첫 인자에 `corr` 를 주고, 값 표시 옵션을 켜세요. `fmt='.2f'`, `cmap='coolwarm'` 은 주어져 있습니다.",
+          "params": [
+            {
+              "kw": "data",
+              "pos": 0,
+              "value": "corr"
+            },
+            {
+              "kw": "annot",
+              "value": "True"
+            }
+          ]
+        },
+        {
+          "type": "token",
+          "value": "plt.show()",
+          "label": "그래프 출력",
+          "hint": "그래프를 출력하는 `plt.show()` 가 있어야 합니다."
+        },
+        {
+          "type": "assign",
+          "var": "답안4_1",
+          "label": "답안4_1 저장",
+          "hint": "blank4-1 에 넣은 메서드 이름을 문자열로 저장하세요.",
+          "contains": "'corr'"
+        },
+        {
+          "type": "assign",
+          "var": "답안4_2",
+          "label": "답안4_2 저장",
+          "hint": "blank4-2 에 넣은 seaborn 함수 이름을 문자열로 저장하세요.",
+          "contains": "'heatmap'"
+        },
+        {
+          "type": "assign",
+          "var": "답안4_3",
+          "label": "답안4_3 저장",
+          "hint": "blank4-3 에 넣은 인자 이름을 문자열로 저장하세요.",
+          "contains": "'annot'"
+        }
+      ],
+      "negative_tests": [
+        {
+          "code": "plt.figure(figsize=(8, 6))\ncorr = energy.corr()\nsns.heatmap(corr, annot=True, fmt='.2f', cmap='coolwarm')\nplt.title('Correlation heatmap')\nplt.show()\n답안4_1 = 'corr'\n답안4_2 = 'heatmap'\n답안4_3 = 'annot'\n",
+          "reason": "numeric_only=True 를 빠뜨려 문자열 컬럼에서 오류가 남"
+        },
+        {
+          "code": "plt.figure(figsize=(8, 6))\ncorr = energy.corr(numeric_only=True)\nsns.heatmap(corr, annot=False, fmt='.2f', cmap='coolwarm')\nplt.title('Correlation heatmap')\nplt.show()\n답안4_1 = 'corr'\n답안4_2 = 'heatmap'\n답안4_3 = 'annot'\n",
+          "reason": "annot=False 라 상관계수 값이 표시되지 않음"
+        },
+        {
+          "code": "plt.figure(figsize=(8, 6))\ncorr = energy.corr(numeric_only=True)\nsns.clustermap(corr, annot=True, fmt='.2f', cmap='coolwarm')\nplt.title('Correlation heatmap')\nplt.show()\n답안4_1 = 'corr'\n답안4_2 = 'clustermap'\n답안4_3 = 'annot'\n",
+          "reason": "heatmap 이 아닌 다른 함수를 사용함"
+        }
+      ],
+      "expected_output": "(출력 없음 — 6x6 상관계수 heatmap 이 그려짐)",
+      "explanation": "**왜 이렇게 푸는가**\n\n`energy.corr(numeric_only=True)` 는 수치형 컬럼 6개(`production_units`, `machine_load`, `temperature`, `humidity`, `run_hours`, `energy_kwh`)의 상관계수를 6x6 표로 돌려줍니다. `record_id`, `line`, `shift` 는 문자열 컬럼이라 `numeric_only=True` 로 제외합니다. `sns.heatmap(corr, annot=True, ...)` 는 표를 색으로 그리고 `annot=True` 로 칸마다 값을 적습니다. 타깃 `energy_kwh` 행(또는 열)에서 생산량, 설비 부하율, 가동 시간과의 상관이 높은 것을 읽을 수 있습니다.\n\n**자주 틀리는 지점**\n\n- `corr()` 에 `numeric_only=True` 를 주지 않으면 문자열 컬럼 때문에 `ValueError` 가 납니다(pandas 2 이상).\n- `annot` 를 `annotate`, `annotation` 으로 쓰면 인자 이름 오류입니다.\n- `답안4_1` 에는 따옴표로 감싼 문자열을 저장합니다. `답안4_1 = corr` 처럼 변수 자체를 넣으면 안 됩니다."
+    },
+    {
+      "no": 5,
+      "part": "preprocess",
+      "title": "IQR 로 이상치 행과 식별자 컬럼 삭제",
+      "points": 6,
+      "minutes": 6,
+      "style": "blank",
+      "prompt": "`production_units` 컬럼의 이상치를 IQR 기준으로 찾아 해당 행을 삭제하고, 예측에 쓰지 않는 컬럼도 삭제합니다. 아래 코드의 빈칸을 채워 실행하세요.\n\n- 1사분위수(`q1`)와 3사분위수(`q3`)로 `lower = q1 - 1.5 * iqr`, `upper = q3 + 1.5 * iqr` 를 구해, 이 범위를 벗어난 행의 인덱스를 `outlier_idx` 에 저장합니다.\n- `energy` 에서 `outlier_idx` 의 행을 삭제하고, 식별자 컬럼 `record_id` 를 삭제한 뒤, 인덱스를 0부터 다시 매겨 `energy_temp` 에 저장하세요.\n- `< blank5-1 >`, `< blank5-2 >`, `< blank5-3 >` 에 넣은 내용을 문자열로 `답안5_1`, `답안5_2`, `답안5_3` 에 각각 저장하세요. 5-1, 5-3 은 메서드 이름이고 5-2 는 변수 이름입니다.\n\n빈칸에 문자열을 넣을 때는 따옴표를 붙여 입력하세요.\n\n이 셀을 올바르게 실행하면 다음과 같이 출력됩니다.\n\n```\n31\n(1969, 8)\n```",
+      "skeleton_code": "# [5번 문항] 아래 코드의 빈칸을 채우고 실행하세요.\nq1 = energy['production_units'].< blank5-1 >(0.25)\nq3 = energy['production_units'].< blank5-1 >(0.75)\niqr = q3 - q1\nlower = q1 - 1.5 * iqr\nupper = q3 + 1.5 * iqr\noutlier_idx = energy[(energy['production_units'] < lower) | (energy['production_units'] > upper)].index\nenergy_temp = energy.drop(< blank5-2 >).drop('record_id', axis=1).< blank5-3 >(drop=True)\nprint(len(outlier_idx))\nprint(energy_temp.shape)\n답안5_1 = ''\n답안5_2 = ''\n답안5_3 = ''\n",
+      "answer_code": "q1 = energy['production_units'].quantile(0.25)\nq3 = energy['production_units'].quantile(0.75)\niqr = q3 - q1\nlower = q1 - 1.5 * iqr\nupper = q3 + 1.5 * iqr\noutlier_idx = energy[(energy['production_units'] < lower) | (energy['production_units'] > upper)].index\nenergy_temp = energy.drop(outlier_idx).drop('record_id', axis=1).reset_index(drop=True)\nprint(len(outlier_idx))\nprint(energy_temp.shape)\n답안5_1 = 'quantile'\n답안5_2 = 'outlier_idx'\n답안5_3 = 'reset_index'\n",
+      "check_code": "assert (답안5_1, 답안5_2, 답안5_3) == ('quantile', 'outlier_idx', 'reset_index')\nassert energy_temp.shape == (len(energy) - len(outlier_idx), 8), energy_temp.shape\nassert list(energy_temp.index) == list(range(len(energy_temp)))",
+      "validation_rules": [
+        {
+          "type": "call",
+          "callee": ".quantile",
+          "label": "q1: 0.25 분위수",
+          "hint": "분위수를 구하는 Series 메서드에 0.25 를 넘기세요. 결과는 `q1` 에 저장합니다.",
+          "assign": "q1",
+          "params": [
+            {
+              "kw": "q",
+              "pos": 0,
+              "value": "0.25"
+            }
+          ]
+        },
+        {
+          "type": "call",
+          "callee": ".quantile",
+          "label": "q3: 0.75 분위수",
+          "hint": "같은 메서드에 0.75 를 넘기세요. 결과는 `q3` 에 저장합니다.",
+          "assign": "q3",
+          "params": [
+            {
+              "kw": "q",
+              "pos": 0,
+              "value": "0.75"
+            }
+          ]
+        },
+        {
+          "type": "call",
+          "callee": ".drop",
+          "label": "outlier_idx 행 삭제",
+          "hint": "`drop` 의 첫 인자에 이상치 인덱스를 넘기면 해당 행이 삭제됩니다.",
+          "params": [
+            {
+              "pos": 0,
+              "value": "outlier_idx"
+            }
+          ]
+        },
+        {
+          "type": "call",
+          "callee": ".reset_index",
+          "label": "인덱스 재설정 후 energy_temp 에 저장",
+          "hint": "삭제 뒤 비어 버린 인덱스 번호를 0부터 다시 매기는 메서드입니다. 기존 인덱스가 새 컬럼으로 남지 않게 하는 옵션을 쓰고, 결과를 `energy_temp` 에 저장하세요.",
+          "assign": "energy_temp",
+          "params": [
+            {
+              "kw": "drop",
+              "value": "True"
+            }
+          ]
+        },
+        {
+          "type": "assign",
+          "var": "답안5_1",
+          "label": "답안5_1 저장",
+          "hint": "blank5-1 에 넣은 메서드 이름을 문자열로 저장하세요.",
+          "contains": "'quantile'"
+        },
+        {
+          "type": "assign",
+          "var": "답안5_2",
+          "label": "답안5_2 저장",
+          "hint": "blank5-2 에 넣은 변수 이름을 문자열로 저장하세요.",
+          "contains": "'outlier_idx'"
+        },
+        {
+          "type": "assign",
+          "var": "답안5_3",
+          "label": "답안5_3 저장",
+          "hint": "blank5-3 에 넣은 메서드 이름을 문자열로 저장하세요.",
+          "contains": "'reset_index'"
+        }
+      ],
+      "negative_tests": [
+        {
+          "code": "q1 = energy['production_units'].quantile(0.25)\nq3 = energy['production_units'].quantile(0.75)\niqr = q3 - q1\nlower = q1 - 1.5 * iqr\nupper = q3 + 1.5 * iqr\noutlier_idx = energy[(energy['production_units'] < lower) | (energy['production_units'] > upper)].index\nenergy_temp = energy.drop(outlier_idx).drop('record_id', axis=1).reset_index()\nprint(len(outlier_idx))\nprint(energy_temp.shape)\n답안5_1 = 'quantile'\n답안5_2 = 'outlier_idx'\n답안5_3 = 'reset_index'\n",
+          "reason": "drop=True 를 빠뜨려 기존 인덱스가 index 컬럼으로 남음"
+        },
+        {
+          "code": "q1 = energy['production_units'].quantile(0.25)\nq3 = energy['production_units'].quantile(0.75)\niqr = q3 - q1\nlower = q1 - 1.5 * iqr\nupper = q3 + 1.5 * iqr\noutlier_idx = energy[(energy['production_units'] < lower) | (energy['production_units'] > upper)].index\nenergy_temp = energy.drop(lower).drop('record_id', axis=1).reset_index(drop=True)\nprint(len(outlier_idx))\nprint(energy_temp.shape)\n답안5_1 = 'quantile'\n답안5_2 = 'lower'\n답안5_3 = 'reset_index'\n",
+          "reason": "삭제할 행으로 이상치 인덱스가 아닌 값을 넣음"
+        },
+        {
+          "code": "q1 = energy['production_units'].quantile(0.5)\nq3 = energy['production_units'].quantile(0.75)\niqr = q3 - q1\nlower = q1 - 1.5 * iqr\nupper = q3 + 1.5 * iqr\noutlier_idx = energy[(energy['production_units'] < lower) | (energy['production_units'] > upper)].index\nenergy_temp = energy.drop(outlier_idx).drop('record_id', axis=1).reset_index(drop=True)\nprint(len(outlier_idx))\nprint(energy_temp.shape)\n답안5_1 = 'quantile'\n답안5_2 = 'outlier_idx'\n답안5_3 = 'reset_index'\n",
+          "reason": "q1 을 0.25 가 아닌 0.5 분위수로 구함"
+        }
+      ],
+      "expected_output": "31\n(1969, 8)",
+      "explanation": "**왜 이렇게 푸는가**\n\nIQR 방법은 `iqr = q3 - q1` 을 구한 뒤 `q1 - 1.5 * iqr` 보다 작거나 `q3 + 1.5 * iqr` 보다 큰 값을 이상치로 봅니다. 분위수는 `Series.quantile(비율)` 로 구하고, 조건에 맞는 행의 `.index` 를 모아 `drop(인덱스)` 로 한 번에 삭제합니다. `record_id` 는 기록마다 다른 값이라 예측에 쓸 수 없는 식별자이므로 컬럼 방향(`axis=1`)으로 삭제합니다. 행을 삭제하면 인덱스에 빠진 번호가 생기므로 `reset_index(drop=True)` 로 0부터 다시 매깁니다. 출력된 31은 삭제한 행 수이고, 결과의 shape 은 (1969, 8) 입니다. 센서 오류로 섞인 극단값 12건 외에 분포의 양 끝에서 IQR 범위를 벗어난 행도 함께 삭제됩니다.\n\n`production_units` 에는 결측치가 없고, `temperature` 와 `shift` 의 결측치 행은 이 단계에서 삭제되지 않습니다. 결측치는 다음 문항에서 처리합니다.\n\n**자주 틀리는 지점**\n\n- `drop('record_id')` 처럼 `axis=1` 을 생략하면 행 이름에서 `record_id` 를 찾다가 `KeyError` 가 납니다.\n- `reset_index()` 에 `drop=True` 를 빠뜨리면 기존 인덱스가 `index` 컬럼으로 남아 컬럼 수가 달라집니다.\n- `outlier_idx` 대신 `lower`, `upper` 같은 값을 `drop` 에 넣으면 행이 삭제되지 않거나 오류가 납니다."
+    },
+    {
+      "no": 6,
+      "part": "preprocess",
+      "title": "결측치 확인과 처리",
+      "points": 6,
+      "minutes": 7,
+      "style": "write",
+      "prompt": "`energy_temp` 의 결측치를 확인하고 처리하세요.\n\n- (6-1) `energy_temp` 의 컬럼별 결측치 개수를 `isnull().sum()` 으로 구해 `print` 로 출력하세요. 출력에서 `temperature` 컬럼의 결측치 개수를 읽어 정수로 `답안6` 에 저장하세요.\n- (6-2) 수치형 컬럼 `temperature` 의 결측치는 **중앙값**으로, 범주형 컬럼 `shift` 의 결측치는 **최빈값**으로 채우세요. 결과 데이터프레임을 `energy_na` 에 저장하고, `energy_na.isnull().sum()` 을 `print` 로 출력하세요. (`energy_temp` 자체는 바꾸지 않습니다.)\n\n이 셀을 올바르게 실행하면 다음과 같이 출력됩니다. 위쪽은 (6-1), 아래쪽은 (6-2) 의 출력입니다.\n\n```\nline                 0\nshift               59\nproduction_units     0\nmachine_load         0\ntemperature         59\nhumidity             0\nrun_hours            0\nenergy_kwh           0\ndtype: int64\nline                0\nshift               0\nproduction_units    0\nmachine_load        0\ntemperature         0\nhumidity            0\nrun_hours           0\nenergy_kwh          0\ndtype: int64\n```",
+      "skeleton_code": "# [6번 문항] 여기에 답안코드를 작성하고 실행하세요.\n",
+      "answer_code": "print(energy_temp.isnull().sum())\n답안6 = 59\n\nenergy_na = energy_temp.copy()\nenergy_na['temperature'] = energy_na['temperature'].fillna(energy_na['temperature'].median())\nenergy_na['shift'] = energy_na['shift'].fillna(energy_na['shift'].mode()[0])\nprint(energy_na.isnull().sum())\n",
+      "check_code": "assert 답안6 == int(energy_temp['temperature'].isnull().sum()), (답안6, energy_temp['temperature'].isnull().sum())\nassert energy_na.isnull().sum().sum() == 0\nassert energy_temp['temperature'].isnull().sum() > 0\nassert energy_na.shape == energy_temp.shape",
+      "validation_rules": [
+        {
+          "type": "regex",
+          "pattern": "print\\(energy_temp\\.(isnull|isna)\\(\\)\\.sum\\(\\)\\)",
+          "label": "(6-1) 결측치 개수 출력",
+          "hint": "`energy_temp` 의 결측치 여부를 컬럼별로 합산해 `print` 로 출력하세요."
+        },
+        {
+          "type": "assign",
+          "var": "답안6",
+          "label": "답안6 (temperature 결측 개수)",
+          "hint": "출력에서 `temperature` 행의 숫자를 정수로 적으세요.",
+          "contains": "59"
+        },
+        {
+          "type": "assign",
+          "var": "energy_na",
+          "label": "(6-2) 결과를 energy_na 에 저장",
+          "hint": "결측치를 채운 데이터프레임을 `energy_na` 에 저장하세요."
+        },
+        {
+          "type": "token",
+          "value": ".median()",
+          "label": "temperature: 중앙값으로 채우기",
+          "hint": "수치형 컬럼은 중앙값을 구하는 메서드로 구한 값을 `fillna` 에 넣으세요."
+        },
+        {
+          "type": "regex",
+          "pattern": "mode\\(\\)(\\[0\\]|\\.iloc\\[0\\]|\\.values\\[0\\])",
+          "label": "shift: 최빈값으로 채우기",
+          "hint": "`mode()` 는 Series 를 돌려줍니다. 가장 많이 나온 값 하나를 꺼내(`[0]`) `fillna` 에 넣으세요."
+        },
+        {
+          "type": "forbid",
+          "value": ".dropna(",
+          "label": "결측치 행 삭제 금지",
+          "hint": "이 문항은 행을 삭제하지 않고 값으로 채웁니다."
+        },
+        {
+          "type": "regex",
+          "pattern": "print\\(energy_na\\.(isnull|isna)\\(\\)\\.sum\\(\\)(\\.sum\\(\\))?\\)",
+          "label": "(6-2) 처리 후 결측치 개수 출력",
+          "hint": "처리한 `energy_na` 의 결측치 개수를 `print` 로 출력하세요."
+        }
+      ],
+      "negative_tests": [
+        {
+          "code": "print(energy_temp.isnull().sum())\n답안6 = 59\n\nenergy_na = energy_temp.copy()\nenergy_na['temperature'] = energy_na['temperature'].fillna(energy_na['temperature'].mean())\nenergy_na['shift'] = energy_na['shift'].fillna(energy_na['shift'].mode()[0])\nprint(energy_na.isnull().sum())\n",
+          "reason": "temperature 를 중앙값이 아닌 평균으로 채움"
+        },
+        {
+          "code": "print(energy_temp.isnull().sum())\n답안6 = 59\n\nenergy_na = energy_temp.copy()\nenergy_na['temperature'] = energy_na['temperature'].fillna(energy_na['temperature'].median())\nenergy_na['shift'] = energy_na['shift'].fillna(energy_na['shift'].median())\nprint(energy_na.isnull().sum())\n",
+          "reason": "shift 를 최빈값이 아닌 중앙값으로 채우려 함(문자열 컬럼)"
+        },
+        {
+          "code": "print(energy_temp.isnull().sum())\n답안6 = 59\n\nenergy_na = energy_temp.dropna()\nenergy_na['temperature'] = energy_na['temperature'].fillna(energy_na['temperature'].median())\nenergy_na['shift'] = energy_na['shift'].fillna(energy_na['shift'].mode()[0])\nprint(energy_na.isnull().sum())\n",
+          "reason": "값으로 채우지 않고 결측치 행을 삭제함"
+        },
+        {
+          "code": "print(energy_temp.isnull().sum())\n답안6 = 0\n\nenergy_na = energy_temp.copy()\nenergy_na['temperature'] = energy_na['temperature'].fillna(energy_na['temperature'].median())\nenergy_na['shift'] = energy_na['shift'].fillna(energy_na['shift'].mode()[0])\nprint(energy_na.isnull().sum())\n",
+          "reason": "답안6 에 출력에서 읽은 값을 저장하지 않음"
+        }
+      ],
+      "expected_output": "line                 0\nshift               59\nproduction_units     0\nmachine_load         0\ntemperature         59\nhumidity             0\nrun_hours            0\nenergy_kwh           0\ndtype: int64\nline                0\nshift               0\nproduction_units    0\nmachine_load        0\ntemperature         0\nhumidity            0\nrun_hours           0\nenergy_kwh          0\ndtype: int64",
+      "explanation": "**왜 이렇게 푸는가**\n\n`isnull()` 은 결측 여부를 True/False 로 돌려주고 `sum()` 은 컬럼별 True 의 개수를 합산합니다. 출력에서 `shift` 와 `temperature` 에 각각 59개의 결측치가 있고, 이 값을 `답안6` 에 저장합니다. 수치형 컬럼은 평균보다 극단값의 영향이 작은 중앙값(`median()`)으로, 범주형 컬럼은 가장 많이 나온 값인 최빈값으로 채웁니다. `mode()` 는 최빈값이 여러 개일 수 있어 Series 를 돌려주므로 `mode()[0]` 으로 첫 값을 꺼내 씁니다. 처리 뒤 `isnull().sum()` 이 모두 0 이면 결측치가 남지 않은 것입니다.\n\n(6-2) 를 한 번에 쓰면 `energy_na = energy_temp.fillna({'temperature': ..., 'shift': ...})` 도 같은 결과입니다.\n\n**자주 틀리는 지점**\n\n- `fillna(energy_na['shift'].mode())` 처럼 `[0]` 없이 Series 를 넣으면 인덱스가 맞는 행만 채워져 결측치가 남습니다.\n- 문자열 컬럼에 `mean()`, `median()` 을 쓰면 오류가 납니다. 범주형은 최빈값으로 채웁니다.\n- `답안6` 에는 컬럼 이름이 아니라 결측치 개수(정수)를 저장합니다.\n- 결측치 행을 삭제하면(`dropna`) 행 수가 줄어 이후 데이터 크기가 달라집니다."
+    },
+    {
+      "no": 7,
+      "part": "preprocess",
+      "title": "원-핫 인코딩 (코드 정정)",
+      "points": 6,
+      "minutes": 5,
+      "style": "fix",
+      "prompt": "문자열 컬럼 `line`, `shift` 를 원-핫 인코딩해 `energy_preset` 을 만드는 아래 코드에는 오류가 있습니다. 오류를 정정하고 실행하세요.\n\n- `energy_na` 의 `line`, `shift` 컬럼을 `pd.get_dummies` 로 인코딩한 `dummies`(정수 0/1)를 만들고, 원본에서 두 컬럼을 삭제한 데이터프레임과 **컬럼 방향**으로 이어 붙여 `energy_preset` 에 저장합니다.\n- 마지막 두 줄은 `energy_preset` 의 shape 과 컬럼 이름 목록을 출력합니다.\n\n이 셀을 올바르게 실행하면 다음과 같이 출력됩니다.\n\n```\n(1969, 12)\n['production_units', 'machine_load', 'temperature', 'humidity', 'run_hours', 'energy_kwh', 'line_A', 'line_B', 'line_C', 'shift_day', 'shift_evening', 'shift_night']\n```",
+      "skeleton_code": "# [7번 문항] 아래의 코드를 정정하고 실행하세요.\ndummies = pd.get_dummy(energy_na[['line', 'shift']], dtypes=int)\nenergy_preset = pd.concat([energy_na.drop(['line', 'shift'], axis=0), dummies], axis=0)\nprint(energy_preset.shape)\nprint(energy_preset.columns.tolist())\n",
+      "answer_code": "dummies = pd.get_dummies(energy_na[['line', 'shift']], dtype=int)\nenergy_preset = pd.concat([energy_na.drop(['line', 'shift'], axis=1), dummies], axis=1)\nprint(energy_preset.shape)\nprint(energy_preset.columns.tolist())\n",
+      "check_code": "assert energy_preset.shape == (1969, 12), energy_preset.shape\nassert energy_preset.isnull().sum().sum() == 0\nassert {'line_A', 'line_B', 'line_C', 'shift_day', 'shift_evening', 'shift_night'} <= set(energy_preset.columns)\nassert 'line' not in energy_preset.columns and 'shift' not in energy_preset.columns",
+      "validation_rules": [
+        {
+          "type": "forbid",
+          "pattern": "get_dummy\\(",
+          "label": "없는 함수 get_dummy 금지",
+          "hint": "함수 이름은 `get_dummies` 입니다."
+        },
+        {
+          "type": "forbid",
+          "value": "dtypes=",
+          "label": "없는 인자 dtypes 금지",
+          "hint": "정수형 출력을 지정하는 인자 이름은 `dtype` 입니다."
+        },
+        {
+          "type": "any",
+          "rules": [
+            {
+              "type": "all",
+              "rules": [
+                {
+                  "type": "call",
+                  "callee": "pd.get_dummies",
+                  "label": "get_dummies: line, shift 인코딩",
+                  "hint": "함수 이름의 철자(`get_dummies`)와 정수형 출력을 지정하는 인자 이름(`dtype`)을 확인하세요.",
+                  "params": [
+                    {
+                      "pos": 0,
+                      "value": "energy_na[['line','shift']]"
+                    },
+                    {
+                      "kw": "dtype",
+                      "value": "int"
+                    }
+                  ]
+                },
+                {
+                  "type": "any",
+                  "rules": [
+                    {
+                      "type": "call",
+                      "callee": ".drop",
+                      "label": "원본의 line, shift 삭제",
+                      "hint": "컬럼을 삭제하려면 `axis=1` 을 지정하세요.",
+                      "params": [
+                        {
+                          "kw": "labels",
+                          "pos": 0,
+                          "value": "['line','shift']"
+                        },
+                        {
+                          "kw": "axis",
+                          "value": [
+                            "1",
+                            "-1",
+                            "'columns'"
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "call",
+                      "callee": ".drop",
+                      "label": "원본의 line, shift 삭제",
+                      "hint": "`columns=` 로 지정해도 됩니다.",
+                      "params": [
+                        {
+                          "kw": "columns",
+                          "value": "['line','shift']"
+                        }
+                      ]
+                    }
+                  ],
+                  "label": "원본에서 line, shift 컬럼 삭제",
+                  "hint": "`drop` 은 기본이 행 방향입니다. 컬럼을 지우려면 `axis=1` 또는 `columns=` 를 쓰세요."
+                },
+                {
+                  "type": "call",
+                  "callee": "pd.concat",
+                  "label": "concat 으로 옆으로 붙이기 → energy_preset",
+                  "hint": "컬럼 방향으로 이어 붙이려면 `axis=1` 을 지정하세요. 결과는 `energy_preset` 에 저장합니다.",
+                  "assign": "energy_preset",
+                  "params": [
+                    {
+                      "kw": "axis",
+                      "value": [
+                        "1",
+                        "-1",
+                        "'columns'"
+                      ]
+                    }
+                  ]
+                }
+              ],
+              "label": "get_dummies 후 concat",
+              "hint": "get_dummies, drop, concat 세 곳을 모두 확인하세요."
+            },
+            {
+              "type": "all",
+              "rules": [
+                {
+                  "type": "call",
+                  "callee": "pd.get_dummies",
+                  "label": "get_dummies(columns=...) → energy_preset",
+                  "hint": "`columns=['line','shift']` 와 `dtype=int` 를 지정하고 결과를 `energy_preset` 에 저장하세요.",
+                  "assign": "energy_preset",
+                  "params": [
+                    {
+                      "kw": "data",
+                      "pos": 0,
+                      "value": "energy_na"
+                    },
+                    {
+                      "kw": "columns",
+                      "value": "['line','shift']"
+                    },
+                    {
+                      "kw": "dtype",
+                      "value": "int"
+                    }
+                  ]
+                }
+              ],
+              "label": "get_dummies(columns=...)",
+              "hint": "`columns=` 로 한 번에 인코딩하세요."
+            }
+          ],
+          "label": "원-핫 인코딩 결과를 energy_preset 에 저장",
+          "hint": "`get_dummies` → 원본 컬럼 삭제 → 컬럼 방향 결합 순서로 만들거나, `columns=` 인자로 한 번에 인코딩하세요."
+        },
+        {
+          "type": "token",
+          "value": "print(energy_preset.shape)",
+          "label": "shape 출력",
+          "hint": "`energy_preset.shape` 를 `print` 로 출력하세요."
+        }
+      ],
+      "negative_tests": [
+        {
+          "code": "dummies = pd.get_dummies(energy_na[['line', 'shift']], dtype=int)\nenergy_preset = pd.concat([energy_na.drop(['line', 'shift'], axis=0), dummies], axis=0)\nprint(energy_preset.shape)\nprint(energy_preset.columns.tolist())\n",
+          "reason": "함수·인자 이름만 고치고 drop 과 concat 의 axis=0 은 그대로임"
+        },
+        {
+          "code": "dummies = pd.get_dummies(energy_na[['line', 'shift']], dtype=int)\nenergy_preset = pd.concat([energy_na.drop(['line', 'shift'], axis=1), dummies], axis=0)\nprint(energy_preset.shape)\nprint(energy_preset.columns.tolist())\n",
+          "reason": "concat 을 행 방향(axis=0)으로 이어 붙임"
+        },
+        {
+          "code": "dummies = pd.get_dummies(energy_na[['line', 'shift']], dtype=int)\nenergy_preset = pd.concat([energy_na.drop(['line', 'shift'], axis=0), dummies], axis=1)\nprint(energy_preset.shape)\nprint(energy_preset.columns.tolist())\n",
+          "reason": "컬럼 삭제에 axis=0 을 사용함(KeyError)"
+        },
+        {
+          "code": "dummies = pd.get_dummy(energy_na[['line', 'shift']], dtype=int)\nenergy_preset = pd.concat([energy_na.drop(['line', 'shift'], axis=1), dummies], axis=1)\nprint(energy_preset.shape)\nprint(energy_preset.columns.tolist())\n",
+          "reason": "없는 함수 get_dummy 를 사용함"
+        }
+      ],
+      "expected_output": "(1969, 12)\n['production_units', 'machine_load', 'temperature', 'humidity', 'run_hours', 'energy_kwh', 'line_A', 'line_B', 'line_C', 'shift_day', 'shift_evening', 'shift_night']",
+      "explanation": "**왜 이렇게 푸는가**\n\n`pd.get_dummies` 는 범주형 컬럼의 값마다 0/1 컬럼을 만듭니다. `line`(A, B, C)은 `line_A`, `line_B`, `line_C` 로, `shift`(day, evening, night)는 `shift_day`, `shift_evening`, `shift_night` 로 바뀝니다. 원본에서 두 컬럼을 삭제한 데이터프레임과 `pd.concat(..., axis=1)` 로 옆으로 이어 붙이면 컬럼 수는 8 - 2 + 6 = 12 가 되어 shape 이 (1969, 12) 입니다. 한 번에 쓰는 `pd.get_dummies(energy_na, columns=['line', 'shift'], dtype=int)` 도 같은 결과이며 채점에서 인정합니다.\n\n**오류가 있는 줄**\n\n- `pd.get_dummy(...)`: 함수 이름은 `get_dummies` 입니다. 없는 이름이라 `AttributeError` 가 납니다.\n- `dtypes=int`: 인자 이름은 `dtype` 입니다. 이 인자가 없으면 결과가 True/False 로 나옵니다.\n- `energy_na.drop([...], axis=0)`: `axis=0` 은 행 방향이라 `line`, `shift` 라는 이름의 행을 찾다가 `KeyError` 가 납니다. 컬럼 삭제는 `axis=1` 입니다.\n- `pd.concat([...], axis=0)`: 행 방향으로 이어 붙이면 행이 두 배가 되고 결측치가 생깁니다. 컬럼 방향은 `axis=1` 입니다.\n\n**자주 틀리는 지점**\n\n- 이름만 고치고 `axis` 를 그대로 두는 경우가 많습니다. 네 곳을 모두 고친 뒤 shape 이 (1969, 12) 인지 확인하세요.\n- 첫 범주의 컬럼을 지우는 `drop_first=True` 는 지문이 요구하지 않았으므로 쓰지 않습니다. 쓰면 shape 이 (1969, 10) 이 됩니다."
+    },
+    {
+      "no": 8,
+      "part": "preprocess",
+      "title": "X·y 분리와 학습·검증 데이터 나누기",
+      "points": 6,
+      "minutes": 5,
+      "style": "write",
+      "prompt": "`energy_preset` 을 특성과 타깃으로 나누고 학습용·검증용 데이터로 분리하세요.\n\n- 특성 `X` 는 `energy_preset` 에서 `energy_kwh` 를 제외한 컬럼, 타깃 `y` 는 `energy_kwh` 컬럼으로 만드세요.\n- `train_test_split` 으로 학습:검증 = 8:2 로 나누고, `X_train, X_valid, y_train, y_valid` 에 저장하세요. `random_state` 는 42 로 지정합니다.\n- 타깃이 연속형이므로 `stratify` 인자는 사용하지 않습니다.\n- `X_train.shape` 와 `X_valid.shape` 를 한 줄에 `print` 로 출력하세요.\n\n이 셀을 올바르게 실행하면 다음과 같이 출력됩니다.\n\n```\n(1575, 11) (394, 11)\n```",
+      "skeleton_code": "# [8번 문항] 여기에 답안코드를 작성하고 실행하세요.\n",
+      "answer_code": "from sklearn.model_selection import train_test_split\n\nX = energy_preset.drop('energy_kwh', axis=1)\ny = energy_preset['energy_kwh']\nX_train, X_valid, y_train, y_valid = train_test_split(X, y, test_size=0.2, random_state=42)\nprint(X_train.shape, X_valid.shape)\n",
+      "check_code": "assert X_train.shape == (1575, 11) and X_valid.shape == (394, 11)\nassert 'energy_kwh' not in X.columns\nassert len(y_train) == 1575 and len(y_valid) == 394",
+      "validation_rules": [
+        {
+          "type": "token",
+          "value": "from sklearn.model_selection import train_test_split",
+          "label": "train_test_split 불러오기",
+          "hint": "`sklearn.model_selection` 에서 `train_test_split` 을 불러오세요."
+        },
+        {
+          "type": "any",
+          "rules": [
+            {
+              "type": "call",
+              "callee": ".drop",
+              "label": "X: energy_kwh 컬럼 제거",
+              "hint": "타깃 컬럼을 컬럼 방향(`axis=1`)으로 삭제해 `X` 에 저장하세요.",
+              "assign": "X",
+              "params": [
+                {
+                  "kw": "labels",
+                  "pos": 0,
+                  "value": "'energy_kwh'"
+                },
+                {
+                  "kw": "axis",
+                  "value": [
+                    "1",
+                    "-1",
+                    "'columns'"
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "call",
+              "callee": ".drop",
+              "label": "X: energy_kwh 컬럼 제거",
+              "hint": "`columns=` 로 지정해도 됩니다.",
+              "assign": "X",
+              "params": [
+                {
+                  "kw": "columns",
+                  "value": "'energy_kwh'"
+                }
+              ]
+            }
+          ],
+          "label": "X: 타깃을 뺀 특성",
+          "hint": "`energy_preset.drop('energy_kwh', axis=1)` 로 특성을 만드세요."
+        },
+        {
+          "type": "assign",
+          "var": "y",
+          "label": "y: energy_kwh 컬럼",
+          "hint": "타깃 컬럼을 `y` 에 저장하세요.",
+          "contains": [
+            "energy_preset['energy_kwh']",
+            "energy_preset.energy_kwh"
+          ]
+        },
+        {
+          "type": "call",
+          "callee": "train_test_split",
+          "label": "8:2 분리, 시드 42",
+          "hint": "`test_size=0.2`, `random_state=42` 를 지정하고 네 변수에 순서대로 받으세요.",
+          "assign": "X_train, X_valid, y_train, y_valid",
+          "params": [
+            {
+              "pos": 0,
+              "value": "X"
+            },
+            {
+              "pos": 1,
+              "value": "y"
+            },
+            {
+              "kw": "test_size",
+              "value": [
+                "0.2",
+                "0.20"
+              ]
+            },
+            {
+              "kw": "random_state",
+              "value": "42"
+            }
+          ]
+        },
+        {
+          "type": "forbid",
+          "value": "stratify",
+          "label": "stratify 사용 금지",
+          "hint": "타깃이 연속형이므로 층화 추출(`stratify`)은 쓸 수 없습니다."
+        },
+        {
+          "type": "token",
+          "value": "print(X_train.shape, X_valid.shape)",
+          "label": "shape 출력",
+          "hint": "`X_train.shape` 와 `X_valid.shape` 를 한 줄에 출력하세요."
+        }
+      ],
+      "negative_tests": [
+        {
+          "code": "from sklearn.model_selection import train_test_split\n\nX = energy_preset.drop('energy_kwh', axis=1)\ny = energy_preset['energy_kwh']\nX_train, X_valid, y_train, y_valid = train_test_split(X, y, test_size=0.2, random_state=42, stratify=y)\nprint(X_train.shape, X_valid.shape)\n",
+          "reason": "연속형 타깃에 stratify 를 지정함(오류)"
+        },
+        {
+          "code": "from sklearn.model_selection import train_test_split\n\nX = energy_preset.drop('energy_kwh', axis=1)\ny = energy_preset['energy_kwh']\nX_train, X_valid, y_train, y_valid = train_test_split(X, y, test_size=0.3, random_state=42)\nprint(X_train.shape, X_valid.shape)\n",
+          "reason": "검증 비율이 20% 가 아님"
+        },
+        {
+          "code": "from sklearn.model_selection import train_test_split\n\nX = energy_preset\ny = energy_preset['energy_kwh']\nX_train, X_valid, y_train, y_valid = train_test_split(X, y, test_size=0.2, random_state=42)\nprint(X_train.shape, X_valid.shape)\n",
+          "reason": "X 에 타깃 컬럼이 그대로 들어 있음"
+        },
+        {
+          "code": "from sklearn.model_selection import train_test_split\n\nX = energy_preset.drop('energy_kwh', axis=1)\ny = energy_preset['energy_kwh']\nX_train, X_valid, y_valid, y_train = train_test_split(X, y, test_size=0.2, random_state=42)\nprint(X_train.shape, X_valid.shape)\n",
+          "reason": "반환값을 받는 변수 순서가 틀림"
+        }
+      ],
+      "expected_output": "(1575, 11) (394, 11)",
+      "explanation": "**왜 이렇게 푸는가**\n\n`X = energy_preset.drop('energy_kwh', axis=1)` 은 타깃 컬럼을 뺀 11개 컬럼을 특성으로, `y = energy_preset['energy_kwh']` 는 타깃으로 만듭니다. `train_test_split(X, y, test_size=0.2, random_state=42)` 는 행을 섞어 80% 는 학습용, 20% 는 검증용으로 나눕니다. 반환 순서는 `X_train, X_valid, y_train, y_valid` 이며 `random_state` 를 고정하면 실행할 때마다 같은 분할이 나옵니다. 1969행의 80% 는 1575행, 20% 는 394행입니다.\n\n분류 문제에서는 클래스 비율을 맞추려고 `stratify=y` 를 쓰지만, `energy_kwh` 는 연속형 값이라 비율을 맞출 범주가 없습니다. 연속형 타깃에 `stratify` 를 주면 오류가 납니다.\n\n**자주 틀리는 지점**\n\n- 반환값 순서를 `X_train, X_valid, y_train, y_valid` 로 맞추지 않으면 특성과 정답이 서로 바뀝니다.\n- `X` 에서 타깃 컬럼을 빼지 않으면 정답이 입력에 들어가 검증 성능이 비정상적으로 높아집니다.\n- 습관적으로 `stratify=y` 를 붙이지 않도록 주의하세요.\n- `from sklearn.model_selection import train_test_split` 줄을 빠뜨리면 `NameError` 가 납니다."
+    },
+    {
+      "no": 9,
+      "part": "preprocess",
+      "title": "StandardScaler 로 스케일링하기 (코드 정정)",
+      "points": 6,
+      "minutes": 5,
+      "style": "fix",
+      "prompt": "`X_train` 으로 `StandardScaler` 를 학습시키고 `X_train`, `X_valid` 를 스케일링하는 아래 코드에는 오류가 있습니다. 오류를 정정하고 실행하세요.\n\n- 스케일러는 `scaler`, 스케일링 결과는 `X_train_scaled`, `X_valid_scaled` 에 저장합니다.\n- 스케일러는 학습 데이터로만 학습시킵니다.\n- 코드가 출력하는 `X_valid_scaled` 의 최댓값(소수 둘째 자리까지 반올림)을 읽어 `답안9` 에 저장하세요. 아래 코드의 `답안9 = 0` 을 그 값으로 바꾸세요.\n\n이 셀을 올바르게 실행하면 다음과 같이 출력됩니다.\n\n```\n2.96\n```",
+      "skeleton_code": "# [9번 문항] 아래의 코드를 정정하고 실행하세요.\nfrom sklearn.preprocessing import StandardScalar\n\nscaler = StandardScalar()\nX_train_scaled = scaler.transform(X_train)\nX_valid_scaled = scaler.fit_transform(X_valid)\nprint(round(np.max(X_valid_scaled), 2))\n\n답안9 = 0\n",
+      "answer_code": "from sklearn.preprocessing import StandardScaler\n\nscaler = StandardScaler()\nX_train_scaled = scaler.fit_transform(X_train)\nX_valid_scaled = scaler.transform(X_valid)\nprint(round(np.max(X_valid_scaled), 2))\n\n답안9 = 2.96\n",
+      "check_code": "assert 답안9 == round(float(np.max(X_valid_scaled)), 2), (답안9, np.max(X_valid_scaled))\nassert abs(float(np.mean(X_train_scaled[:, 0]))) < 1e-9",
+      "validation_rules": [
+        {
+          "type": "token",
+          "value": "from sklearn.preprocessing import StandardScaler",
+          "label": "StandardScaler 불러오기",
+          "hint": "클래스 이름의 철자를 확인하세요(`Scalar` 가 아닌 `Scaler`)."
+        },
+        {
+          "type": "call",
+          "callee": "StandardScaler",
+          "label": "StandardScaler 객체를 scaler 에 저장",
+          "hint": "클래스 이름의 철자를 확인하고 결과를 `scaler` 에 저장하세요.",
+          "assign": "scaler"
+        },
+        {
+          "type": "call",
+          "callee": ".fit_transform",
+          "label": "학습 데이터로 fit_transform",
+          "hint": "스케일러를 학습시키는 `fit_transform` 에는 학습용 특성을 넣고 결과를 `X_train_scaled` 에 저장하세요.",
+          "assign": "X_train_scaled",
+          "params": [
+            {
+              "pos": 0,
+              "value": "X_train"
+            }
+          ]
+        },
+        {
+          "type": "call",
+          "callee": ".transform",
+          "label": "검증 데이터는 transform 만",
+          "hint": "검증 데이터에는 이미 학습한 스케일러로 `transform` 만 적용하고 결과를 `X_valid_scaled` 에 저장하세요.",
+          "assign": "X_valid_scaled",
+          "params": [
+            {
+              "pos": 0,
+              "value": "X_valid"
+            }
+          ]
+        },
+        {
+          "type": "forbid",
+          "value": "fit_transform(X_valid)",
+          "label": "검증 데이터에 fit_transform 금지",
+          "hint": "검증 데이터에 `fit_transform` 을 쓰면 검증 데이터의 평균·표준편차로 스케일러가 다시 학습됩니다."
+        },
+        {
+          "type": "assign",
+          "var": "답안9",
+          "label": "답안9",
+          "hint": "출력된 최댓값을 `답안9` 에 적으세요. 정정한 코드를 실행한 결과여야 합니다.",
+          "contains": "2.96"
+        }
+      ],
+      "negative_tests": [
+        {
+          "code": "from sklearn.preprocessing import StandardScaler\n\nscaler = StandardScaler()\nX_train_scaled = scaler.transform(X_train)\nX_valid_scaled = scaler.fit_transform(X_valid)\nprint(round(np.max(X_valid_scaled), 2))\n\n답안9 = 2.96\n",
+          "reason": "클래스 이름만 고치고 transform / fit_transform 오류는 그대로임"
+        },
+        {
+          "code": "from sklearn.preprocessing import StandardScaler\n\nscaler = StandardScaler()\nX_train_scaled = scaler.fit_transform(X_train)\nX_valid_scaled = scaler.fit_transform(X_valid)\nprint(round(np.max(X_valid_scaled), 2))\n\n답안9 = 2.96\n",
+          "reason": "검증 데이터에 fit_transform 을 씀"
+        },
+        {
+          "code": "from sklearn.preprocessing import StandardScaler\n\nscaler = StandardScaler()\nX_train_scaled = scaler.transform(X_train)\nX_valid_scaled = scaler.transform(X_valid)\nprint(round(np.max(X_valid_scaled), 2))\n\n답안9 = 2.96\n",
+          "reason": "학습 데이터에 fit 없이 transform 만 호출함(NotFittedError)"
+        },
+        {
+          "code": "from sklearn.preprocessing import StandardScaler\n\nscaler = StandardScaler()\nX_train_scaled = scaler.fit_transform(X_train)\nX_valid_scaled = scaler.transform(X_valid)\nprint(round(np.max(X_valid_scaled), 2))\n\n답안9 = 0\n",
+          "reason": "코드는 고쳤지만 답안9 를 출력값으로 바꾸지 않음"
+        }
+      ],
+      "expected_output": "2.96",
+      "explanation": "**왜 이렇게 푸는가**\n\n`StandardScaler` 는 컬럼마다 평균을 빼고 표준편차로 나눕니다. 평균과 표준편차는 학습 데이터에서만 계산하고, 검증 데이터에는 그 값을 그대로 적용합니다. 그래서 `X_train` 에 `fit_transform`(계산과 변환), `X_valid` 에 `transform`(변환만)을 씁니다. 검증 데이터의 통계로 스케일러를 학습시키면 실제 운영에서는 알 수 없는 정보를 쓰게 되고, 두 데이터의 기준도 어긋납니다.\n\n**오류가 있는 줄**\n\n- `from sklearn.preprocessing import StandardScalar` 와 `StandardScalar()`: 클래스 이름은 `StandardScaler` 입니다. 없는 이름이라 `ImportError` 가 납니다.\n- `X_train_scaled = scaler.transform(X_train)`: 아직 학습하지 않은 스케일러에 `transform` 을 호출하면 `NotFittedError` 가 납니다. 학습 데이터에는 `fit_transform` 을 씁니다.\n- `X_valid_scaled = scaler.fit_transform(X_valid)`: `fit_transform` 은 스케일러를 새로 학습시킵니다. 검증 데이터에는 `transform` 만 씁니다.\n\n정정한 코드를 실행하면 `X_valid_scaled` 의 최댓값은 2.96 이고, 이 값을 `답안9` 에 저장합니다. 검증 데이터로 다시 학습시키는 잘못된 코드에서는 최댓값이 3.0 으로 달라집니다.\n\n**자주 틀리는 지점**\n\n- 일부만 고치면 코드가 실행되더라도 출력값이 달라져 `답안9` 가 틀립니다. 세 곳을 모두 고친 뒤 출력된 값을 적으세요.\n- `fit_transform` 은 학습 데이터에서 한 번만 쓰고, 이후 데이터(검증 데이터, 새 입력)에는 `transform` 을 씁니다."
+    },
+    {
+      "no": 10,
+      "part": "modeling",
+      "title": "의사결정나무와 랜덤포레스트 회귀 모델",
+      "points": 10,
+      "minutes": 7,
+      "style": "write",
+      "given_code": "from sklearn.tree import DecisionTreeRegressor\nfrom sklearn.ensemble import RandomForestRegressor\n",
+      "prompt": "다음 코드는 이미 실행되어 있습니다.\n\n```\nfrom sklearn.tree import DecisionTreeRegressor\nfrom sklearn.ensemble import RandomForestRegressor\n```\n\n에너지 소비량을 예측하는 머신러닝 회귀 모델 두 개를 학습시키세요. 학습에는 스케일링하지 않은 `X_train`, `y_train` 을 사용합니다.\n\n- (10-1) `DecisionTreeRegressor` 를 `dt_model` 에 저장하세요. `max_depth=6`, `random_state=42` 로 지정하고 학습시킵니다. 학습 데이터의 결정계수(`score`)를 소수 셋째 자리까지 반올림해 `print` 로 출력하세요.\n- (10-2) `RandomForestRegressor` 를 `rf_model` 에 저장하세요. `n_estimators=150`, `max_depth=9`, `random_state=42` 로 지정하고 학습시킵니다. 같은 방식으로 학습 데이터의 결정계수를 출력하세요.\n- 안내된 내용 외의 인자는 넣지 않습니다.\n\n이 셀을 올바르게 실행하면 다음과 같이 출력됩니다.\n\n```\n0.832\n0.967\n```",
+      "skeleton_code": "# [10번 문항] 여기에 답안코드를 작성하고 실행하세요.\n",
+      "answer_code": "dt_model = DecisionTreeRegressor(max_depth=6, random_state=42)\ndt_model.fit(X_train, y_train)\nprint(round(dt_model.score(X_train, y_train), 3))\n\nrf_model = RandomForestRegressor(n_estimators=150, max_depth=9, random_state=42)\nrf_model.fit(X_train, y_train)\nprint(round(rf_model.score(X_train, y_train), 3))\n",
+      "check_code": "assert dt_model.get_params()['max_depth'] == 6 and rf_model.get_params()['n_estimators'] == 150\nassert dt_model.n_features_in_ == 11 and rf_model.n_features_in_ == 11",
+      "validation_rules": [
+        {
+          "type": "call",
+          "callee": "DecisionTreeRegressor",
+          "label": "DecisionTreeRegressor(max_depth=6, random_state=42)",
+          "hint": "`max_depth=6`, `random_state=42` 로 만들어 `dt_model` 에 저장하세요.",
+          "assign": "dt_model",
+          "params": [
+            {
+              "kw": "max_depth",
+              "value": "6"
+            },
+            {
+              "kw": "random_state",
+              "value": "42"
+            }
+          ]
+        },
+        {
+          "type": "regex",
+          "pattern": "dt_model\\.fit\\(X_train,y_train\\)",
+          "label": "dt_model 학습",
+          "hint": "`fit` 에 학습용 특성과 정답(`X_train`, `y_train`)을 순서대로 넣으세요."
+        },
+        {
+          "type": "call",
+          "callee": "RandomForestRegressor",
+          "label": "RandomForestRegressor(150, 9, 42)",
+          "hint": "`n_estimators=150`, `max_depth=9`, `random_state=42` 로 만들어 `rf_model` 에 저장하세요.",
+          "assign": "rf_model",
+          "params": [
+            {
+              "kw": "n_estimators",
+              "value": "150"
+            },
+            {
+              "kw": "max_depth",
+              "value": "9"
+            },
+            {
+              "kw": "random_state",
+              "value": "42"
+            }
+          ]
+        },
+        {
+          "type": "regex",
+          "pattern": "rf_model\\.fit\\(X_train,y_train\\)",
+          "label": "rf_model 학습",
+          "hint": "`fit` 에 학습용 특성과 정답(`X_train`, `y_train`)을 순서대로 넣으세요."
+        },
+        {
+          "type": "regex",
+          "pattern": "print\\(round\\(dt_model\\.score\\(X_train,y_train\\),3\\)\\)",
+          "label": "dt_model 학습 R² 출력",
+          "hint": "`score(X_train, y_train)` 을 소수 셋째 자리로 반올림해 출력하세요."
+        },
+        {
+          "type": "regex",
+          "pattern": "print\\(round\\(rf_model\\.score\\(X_train,y_train\\),3\\)\\)",
+          "label": "rf_model 학습 R² 출력",
+          "hint": "`score(X_train, y_train)` 을 소수 셋째 자리로 반올림해 출력하세요."
+        },
+        {
+          "type": "forbid",
+          "pattern": "(DecisionTree|RandomForest)Classifier",
+          "label": "분류용 클래스 금지",
+          "hint": "연속형 타깃이므로 `Regressor` 클래스를 씁니다."
+        }
+      ],
+      "negative_tests": [
+        {
+          "code": "dt_model = DecisionTreeClassifier(max_depth=6, random_state=42)\ndt_model.fit(X_train, y_train)\nprint(round(dt_model.score(X_train, y_train), 3))\n\nrf_model = RandomForestRegressor(n_estimators=150, max_depth=9, random_state=42)\nrf_model.fit(X_train, y_train)\nprint(round(rf_model.score(X_train, y_train), 3))\n",
+          "reason": "회귀 문제에 분류용 DecisionTreeClassifier 를 사용함"
+        },
+        {
+          "code": "dt_model = DecisionTreeRegressor(max_depth=6, random_state=42)\ndt_model.fit(X_train, y_train)\nprint(round(dt_model.score(X_train, y_train), 3))\n\nrf_model = RandomForestRegressor(n_estimators=150, max_depth=9, random_state=42)\nrf_model.fit(X_train_scaled, y_train)\nprint(round(rf_model.score(X_train, y_train), 3))\n",
+          "reason": "rf_model 을 스케일링한 데이터로 학습함(지문은 X_train)"
+        },
+        {
+          "code": "dt_model = DecisionTreeRegressor(max_depth=6, random_state=42)\ndt_model.fit(X_train, y_train)\nprint(round(dt_model.score(X_train, y_train), 3))\n\nrf_model = RandomForestRegressor(n_estimators=100, max_depth=9, random_state=42)\nrf_model.fit(X_train, y_train)\nprint(round(rf_model.score(X_train, y_train), 3))\n",
+          "reason": "n_estimators 를 지문과 다르게 지정함"
+        },
+        {
+          "code": "dt_model = DecisionTreeRegressor(max_depth=6, random_state=42)\nprint(round(dt_model.score(X_train, y_train), 3))\n\nrf_model = RandomForestRegressor(n_estimators=150, max_depth=9, random_state=42)\nrf_model.fit(X_train, y_train)\nprint(round(rf_model.score(X_train, y_train), 3))\n",
+          "reason": "dt_model 을 학습시키지 않음"
+        }
+      ],
+      "expected_output": "0.832\n0.967",
+      "explanation": "**왜 이렇게 푸는가**\n\n회귀 문제의 의사결정나무와 랜덤포레스트는 `DecisionTreeRegressor`, `RandomForestRegressor` 입니다. 분류용 `...Classifier` 는 클래스(범주)를 예측하므로 `energy_kwh` 처럼 연속형인 타깃에는 쓰지 않습니다. 모델을 만들 때 지문이 정한 하이퍼파라미터를 인자로 넣고, `fit(X_train, y_train)` 으로 학습시킵니다. 트리 기반 모델은 컬럼의 값 크기(스케일)에 영향을 받지 않으므로 스케일링하지 않은 `X_train` 을 씁니다. 스케일링한 데이터는 13번 딥러닝 모델에서 사용합니다.\n\n`score` 는 회귀 모델에서 결정계수 R² 를 돌려줍니다. 학습 데이터에서는 랜덤포레스트가 0.967, 의사결정나무가 0.832 입니다. 학습 데이터의 점수만으로는 일반화 성능을 알 수 없어 12번에서 검증 데이터로 비교합니다.\n\n**자주 틀리는 지점**\n\n- `fit` 은 모델 객체에 학습 결과를 저장하는 메서드입니다. `dt_model = DecisionTreeRegressor(...).fit(...)` 처럼 써도 모델이 저장되지만, 지문의 변수 이름을 지켜야 합니다.\n- `Classifier` 와 `Regressor` 를 혼동하는 경우가 많습니다.\n- 지문에 없는 `min_samples_leaf`, `n_jobs` 같은 인자를 넣으면 조건과 달라집니다."
+    },
+    {
+      "no": 11,
+      "part": "modeling",
+      "title": "변수 중요도 상위 10개 (코드 정정)",
+      "points": 8,
+      "minutes": 6,
+      "style": "fix",
+      "prompt": "랜덤포레스트 `rf_model` 이 예측에 많이 사용한 변수를 알아봅니다. 아래 코드에는 오류가 있습니다. 오류를 정정하고 실행하세요.\n\n- `rf_model` 의 변수 중요도를 꺼내, 컬럼 이름(`X_train` 의 컬럼)을 인덱스로 하는 Series `importances` 를 만드세요.\n- 중요도가 큰 순서로 정렬해 상위 10개를 `top10` 에 저장하고 출력하세요.\n- `top10` 을 막대 그래프(`sns.barplot`)로 그리세요. 변수 이름이 y 축, 중요도가 x 축입니다.\n- 중요도가 가장 큰 변수의 이름을 출력에서 읽어 문자열로 `답안11` 에 저장하세요. 아래 코드의 `답안11 = ''` 를 바꾸세요.\n\n이 셀을 올바르게 실행하면 다음과 같이 출력됩니다. 막대 그래프는 아래 값을 가로 막대로 나타냅니다.\n\n```\nproduction_units    0.430843\nmachine_load        0.308929\nrun_hours           0.124488\nline_B              0.049711\ntemperature         0.039846\nline_C              0.017496\nhumidity            0.014331\nshift_evening       0.005326\nshift_night         0.004644\nline_A              0.002777\ndtype: float64\n```",
+      "skeleton_code": "# [11번 문항] 아래의 코드를 정정하고 실행하세요.\nimportances = pd.Series(rf_model.feature_importance_, index=X_train_scaled.columns)\ntop10 = importances.sort_values().head(10)\nprint(top10)\nsns.barplot(x=top10.index, y=top10.values)\nplt.title('Top 10 feature importances')\nplt.show()\n답안11 = ''\n",
+      "answer_code": "importances = pd.Series(rf_model.feature_importances_, index=X_train.columns)\ntop10 = importances.sort_values(ascending=False).head(10)\nprint(top10)\nsns.barplot(x=top10.values, y=top10.index)\nplt.title('Top 10 feature importances')\nplt.show()\n답안11 = 'production_units'\n",
+      "check_code": "assert 답안11 == top10.index[0], 답안11\nassert len(top10) == 10 and top10.is_monotonic_decreasing\nassert top10.iloc[0] > 1.3 * top10.iloc[1]",
+      "validation_rules": [
+        {
+          "type": "regex",
+          "pattern": "rf_model\\.feature_importances_",
+          "label": "feature_importances_ 사용",
+          "hint": "속성 이름은 `feature_importances_` 입니다(복수형, 끝에 밑줄)."
+        },
+        {
+          "type": "call",
+          "callee": "pd.Series",
+          "label": "importances: X_train 의 컬럼 이름을 인덱스로",
+          "hint": "인덱스에 컬럼 이름을 넣으려면 컬럼 이름이 남아 있는 데이터프레임(`X_train`)의 `columns` 를 씁니다. 스케일링 결과는 numpy 배열이라 `columns` 가 없습니다.",
+          "assign": "importances",
+          "params": [
+            {
+              "kw": "index",
+              "value": "X_train.columns"
+            }
+          ]
+        },
+        {
+          "type": "any",
+          "rules": [
+            {
+              "type": "all",
+              "rules": [
+                {
+                  "type": "call",
+                  "callee": ".sort_values",
+                  "label": "중요도 큰 순서로 정렬",
+                  "hint": "`sort_values` 의 기본 정렬은 오름차순입니다. 큰 순서로 정렬하려면 옵션을 지정하세요.",
+                  "params": [
+                    {
+                      "kw": "ascending",
+                      "value": "False"
+                    }
+                  ]
+                },
+                {
+                  "type": "call",
+                  "callee": ".head",
+                  "label": "상위 10개 선택 후 top10 에 저장",
+                  "hint": "정렬한 Series 의 앞 10개를 `head(10)` 으로 가져와 `top10` 에 저장하세요.",
+                  "assign": "top10",
+                  "params": [
+                    {
+                      "pos": 0,
+                      "value": "10"
+                    }
+                  ]
+                }
+              ],
+              "label": "정렬 후 상위 10개",
+              "hint": "내림차순 정렬 뒤 `head(10)`"
+            },
+            {
+              "type": "call",
+              "callee": ".nlargest",
+              "label": "nlargest(10) 으로 상위 10개 → top10",
+              "hint": "`nlargest(10)` 은 큰 값 10개를 정렬해서 돌려줍니다.",
+              "assign": "top10",
+              "params": [
+                {
+                  "kw": "n",
+                  "pos": 0,
+                  "value": "10"
+                }
+              ]
+            }
+          ],
+          "label": "중요도 상위 10개를 top10 에 저장",
+          "hint": "중요도가 큰 순서로 정렬한 뒤 앞 10개를 `top10` 에 저장하세요."
+        },
+        {
+          "type": "call",
+          "callee": "sns.barplot",
+          "label": "barplot: x=중요도, y=변수 이름",
+          "hint": "x 에는 중요도 값(`top10.values`), y 에는 변수 이름(`top10.index`)을 넘기세요.",
+          "params": [
+            {
+              "kw": "x",
+              "value": [
+                "top10.values",
+                "top10"
+              ]
+            },
+            {
+              "kw": "y",
+              "value": "top10.index"
+            }
+          ]
+        },
+        {
+          "type": "token",
+          "value": "plt.show()",
+          "label": "plt.show() 로 출력",
+          "hint": "그래프를 출력하는 `plt` 함수를 호출하세요."
+        },
+        {
+          "type": "assign",
+          "var": "답안11",
+          "label": "답안11: 가장 중요한 변수 이름",
+          "hint": "출력된 상위 10개 표에서 가장 위에 있는 변수 이름을 따옴표로 감싼 문자열로 저장하세요.",
+          "contains": "'production_units'"
+        }
+      ],
+      "negative_tests": [
+        {
+          "code": "importances = pd.Series(rf_model.feature_importances_, index=X_train_scaled.columns)\ntop10 = importances.sort_values().head(10)\nprint(top10)\nsns.barplot(x=top10.index, y=top10.values)\nplt.title('Top 10 feature importances')\nplt.show()\n답안11 = 'production_units'\n",
+          "reason": "속성 이름만 고치고 컬럼 이름 출처, 정렬 방향, 축은 그대로임"
+        },
+        {
+          "code": "importances = pd.Series(rf_model.feature_importances_, index=X_train.columns)\ntop10 = importances.sort_values(ascending=True).head(10)\nprint(top10)\nsns.barplot(x=top10.values, y=top10.index)\nplt.title('Top 10 feature importances')\nplt.show()\n답안11 = 'production_units'\n",
+          "reason": "정렬 방향이 오름차순이라 가장 낮은 10개가 선택됨"
+        },
+        {
+          "code": "importances = pd.Series(rf_model.feature_importances_, index=X_train.columns)\ntop10 = importances.sort_values(ascending=False).head(10)\nprint(top10)\nsns.barplot(x=top10.index, y=top10.values)\nplt.title('Top 10 feature importances')\nplt.show()\n답안11 = 'production_units'\n",
+          "reason": "x 축과 y 축이 바뀜"
+        },
+        {
+          "code": "importances = pd.Series(rf_model.feature_importances_, index=X_train_scaled.columns)\ntop10 = importances.sort_values(ascending=False).head(10)\nprint(top10)\nsns.barplot(x=top10.values, y=top10.index)\nplt.title('Top 10 feature importances')\nplt.show()\n답안11 = 'production_units'\n",
+          "reason": "스케일링한 배열에는 columns 속성이 없음(AttributeError)"
+        }
+      ],
+      "expected_output": "production_units    0.430843\nmachine_load        0.308929\nrun_hours           0.124488\nline_B              0.049711\ntemperature         0.039846\nline_C              0.017496\nhumidity            0.014331\nshift_evening       0.005326\nshift_night         0.004644\nline_A              0.002777\ndtype: float64",
+      "explanation": "**왜 이렇게 푸는가**\n\n`rf_model.feature_importances_` 는 컬럼 순서대로 중요도(합계 1)를 담은 배열입니다. 컬럼 이름을 붙이려고 `pd.Series(..., index=X_train.columns)` 로 만들고, `sort_values(ascending=False)` 로 큰 순서로 정렬해 `head(10)` 으로 상위 10개를 고릅니다. 컬럼이 11개이므로 10개를 고르면 가장 낮은 `shift_day` 가 빠집니다. 가장 중요한 변수는 `production_units`(0.431)이고 다음은 `machine_load`(0.309)입니다. 생산량과 설비 부하율이 에너지 소비량 예측에 가장 크게 기여한다는 뜻이며, 4번 heatmap 에서 본 높은 상관과도 같은 방향입니다.\n\n**오류가 있는 줄**\n\n- `rf_model.feature_importance_`: 속성 이름은 `feature_importances_` 입니다. 없는 이름이라 `AttributeError` 가 납니다.\n- `index=X_train_scaled.columns`: `X_train_scaled` 는 numpy 배열이라 `columns` 가 없습니다. 컬럼 이름은 `X_train.columns` 에서 가져옵니다.\n- `sort_values()`: 기본이 오름차순이라 중요도가 가장 낮은 10개가 선택됩니다. `ascending=False` 를 지정합니다.\n- `sns.barplot(x=top10.index, y=top10.values)`: 지문은 변수 이름을 y 축, 중요도를 x 축으로 정했습니다. 두 인자가 바뀌어 있습니다.\n\n**자주 틀리는 지점**\n\n- 오름차순 정렬 상태로 `head(10)` 을 쓰면 `답안11` 이 가장 중요도가 낮은 변수가 되므로 출력 맨 위 변수를 확인하세요.\n- `답안11` 에는 중요도 값이 아니라 변수 이름(문자열)을 저장합니다."
+    },
+    {
+      "no": 12,
+      "part": "modeling",
+      "title": "두 모델의 MAE·R² 비교 (코드 정정)",
+      "points": 8,
+      "minutes": 6,
+      "style": "fix",
+      "prompt": "`dt_model` 과 `rf_model` 의 검증 데이터 예측 성능을 MAE(평균 절대 오차)와 R²(결정계수)로 비교하는 아래 코드에는 오류가 있습니다. 오류를 정정하고 실행하세요.\n\n- 예측값은 `dt_pred`, `rf_pred`, MAE 는 `dt_mae`, `rf_mae`, R² 는 `dt_r2`, `rf_r2` 에 저장합니다.\n- 모두 검증 데이터(`X_valid`, `y_valid`)로 계산합니다. 정답을 먼저, 예측값을 나중에 넣습니다.\n- 출력된 두 MAE 를 비교해 MAE 가 더 작은 모델의 이름을 `답안12` 에 문자열로 저장하세요. `'DecisionTree'` 또는 `'RandomForest'` 중 하나입니다. 아래 코드의 `답안12 = ''` 를 바꾸세요.\n\n이 셀을 올바르게 실행하면 다음과 같이 출력됩니다.\n\n```\nDecisionTree MAE: 23.129 R2: 0.776\nRandomForest MAE: 16.407 R2: 0.891\n```",
+      "skeleton_code": "# [12번 문항] 아래의 코드를 정정하고 실행하세요.\nfrom sklearn.metric import mean_absolute_error, r2_score\n\ndt_pred = dt_model.predict(X_train)\nrf_pred = rf_model.predict(X_valid)\n\ndt_mae = mean_absolute_error(y_valid, dt_pred)\nrf_mae = mean_absolute_error(y_train, rf_pred)\ndt_r2 = r2_score(y_valid, dt_pred)\nrf_r2 = r2_score(rf_pred, y_valid)\n\nprint('DecisionTree MAE:', round(dt_mae, 3), 'R2:', round(dt_r2, 3))\nprint('RandomForest MAE:', round(rf_mae, 3), 'R2:', round(rf_r2, 3))\n\n답안12 = ''\n",
+      "answer_code": "from sklearn.metrics import mean_absolute_error, r2_score\n\ndt_pred = dt_model.predict(X_valid)\nrf_pred = rf_model.predict(X_valid)\n\ndt_mae = mean_absolute_error(y_valid, dt_pred)\nrf_mae = mean_absolute_error(y_valid, rf_pred)\ndt_r2 = r2_score(y_valid, dt_pred)\nrf_r2 = r2_score(y_valid, rf_pred)\n\nprint('DecisionTree MAE:', round(dt_mae, 3), 'R2:', round(dt_r2, 3))\nprint('RandomForest MAE:', round(rf_mae, 3), 'R2:', round(rf_r2, 3))\n\n답안12 = 'RandomForest'\n",
+      "check_code": "assert 답안12 == ('DecisionTree' if dt_mae < rf_mae else 'RandomForest'), (답안12, dt_mae, rf_mae)\nassert abs(dt_mae - mean_absolute_error(y_valid, dt_model.predict(X_valid))) < 1e-9\nassert abs(rf_r2 - r2_score(y_valid, rf_model.predict(X_valid))) < 1e-9\nassert abs(dt_mae - rf_mae) > 3",
+      "validation_rules": [
+        {
+          "type": "regex",
+          "pattern": "from sklearn\\.metrics import (\\()?(mean_absolute_error,r2_score|r2_score,mean_absolute_error)(\\))?",
+          "label": "metrics 모듈에서 불러오기",
+          "hint": "모듈 이름은 `sklearn.metrics` 입니다(복수형)."
+        },
+        {
+          "type": "call",
+          "callee": ".predict",
+          "label": "dt_pred: 검증 데이터 예측",
+          "hint": "`dt_model.predict` 에 검증용 특성 `X_valid` 를 넣으세요.",
+          "assign": "dt_pred",
+          "params": [
+            {
+              "pos": 0,
+              "value": "X_valid"
+            }
+          ]
+        },
+        {
+          "type": "call",
+          "callee": ".predict",
+          "label": "rf_pred: 검증 데이터 예측",
+          "hint": "`rf_model.predict` 에 검증용 특성 `X_valid` 를 넣으세요.",
+          "assign": "rf_pred",
+          "params": [
+            {
+              "pos": 0,
+              "value": "X_valid"
+            }
+          ]
+        },
+        {
+          "type": "call",
+          "callee": "mean_absolute_error",
+          "label": "dt_mae: (y_valid, dt_pred)",
+          "hint": "정답 `y_valid` 와 해당 모델의 예측값을 넣으세요.",
+          "assign": "dt_mae",
+          "params": [
+            {
+              "kw": "y_true",
+              "pos": 0,
+              "value": "y_valid"
+            },
+            {
+              "kw": "y_pred",
+              "pos": 1,
+              "value": "dt_pred"
+            }
+          ]
+        },
+        {
+          "type": "call",
+          "callee": "mean_absolute_error",
+          "label": "rf_mae: (y_valid, rf_pred)",
+          "hint": "정답은 검증용 `y_valid` 입니다(`y_train` 이 아님).",
+          "assign": "rf_mae",
+          "params": [
+            {
+              "kw": "y_true",
+              "pos": 0,
+              "value": "y_valid"
+            },
+            {
+              "kw": "y_pred",
+              "pos": 1,
+              "value": "rf_pred"
+            }
+          ]
+        },
+        {
+          "type": "call",
+          "callee": "r2_score",
+          "label": "dt_r2: (y_valid, dt_pred)",
+          "hint": "`r2_score` 도 정답이 첫 번째, 예측값이 두 번째입니다.",
+          "assign": "dt_r2",
+          "params": [
+            {
+              "kw": "y_true",
+              "pos": 0,
+              "value": "y_valid"
+            },
+            {
+              "kw": "y_pred",
+              "pos": 1,
+              "value": "dt_pred"
+            }
+          ]
+        },
+        {
+          "type": "call",
+          "callee": "r2_score",
+          "label": "rf_r2: (y_valid, rf_pred)",
+          "hint": "`r2_score(정답, 예측)` 순서입니다. 순서를 바꾸면 값이 달라집니다.",
+          "assign": "rf_r2",
+          "params": [
+            {
+              "kw": "y_true",
+              "pos": 0,
+              "value": "y_valid"
+            },
+            {
+              "kw": "y_pred",
+              "pos": 1,
+              "value": "rf_pred"
+            }
+          ]
+        },
+        {
+          "type": "assign",
+          "var": "답안12",
+          "label": "답안12: MAE 가 더 작은 모델",
+          "hint": "출력된 두 MAE 중 더 작은 쪽의 모델 이름을 문자열로 저장하세요.",
+          "contains": "'RandomForest'"
+        }
+      ],
+      "negative_tests": [
+        {
+          "code": "from sklearn.metrics import mean_absolute_error, r2_score\n\ndt_pred = dt_model.predict(X_train)\nrf_pred = rf_model.predict(X_valid)\n\ndt_mae = mean_absolute_error(y_valid, dt_pred)\nrf_mae = mean_absolute_error(y_train, rf_pred)\ndt_r2 = r2_score(y_valid, dt_pred)\nrf_r2 = r2_score(rf_pred, y_valid)\n\nprint('DecisionTree MAE:', round(dt_mae, 3), 'R2:', round(dt_r2, 3))\nprint('RandomForest MAE:', round(rf_mae, 3), 'R2:', round(rf_r2, 3))\n\n답안12 = 'RandomForest'\n",
+          "reason": "import 만 고치고 예측·정답·인자 순서 오류는 그대로임"
+        },
+        {
+          "code": "from sklearn.metrics import mean_absolute_error, r2_score\n\ndt_pred = dt_model.predict(X_valid)\nrf_pred = rf_model.predict(X_valid)\n\ndt_mae = mean_absolute_error(y_valid, dt_pred)\nrf_mae = mean_absolute_error(y_valid, rf_pred)\ndt_r2 = r2_score(y_valid, dt_pred)\nrf_r2 = r2_score(rf_pred, y_valid)\n\nprint('DecisionTree MAE:', round(dt_mae, 3), 'R2:', round(dt_r2, 3))\nprint('RandomForest MAE:', round(rf_mae, 3), 'R2:', round(rf_r2, 3))\n\n답안12 = 'RandomForest'\n",
+          "reason": "r2_score 에 예측값과 정답의 순서를 바꿔 넣음"
+        },
+        {
+          "code": "from sklearn.metrics import mean_absolute_error, r2_score\n\ndt_pred = dt_model.predict(X_train)\nrf_pred = rf_model.predict(X_valid)\n\ndt_mae = mean_absolute_error(y_valid, dt_pred)\nrf_mae = mean_absolute_error(y_valid, rf_pred)\ndt_r2 = r2_score(y_valid, dt_pred)\nrf_r2 = r2_score(y_valid, rf_pred)\n\nprint('DecisionTree MAE:', round(dt_mae, 3), 'R2:', round(dt_r2, 3))\nprint('RandomForest MAE:', round(rf_mae, 3), 'R2:', round(rf_r2, 3))\n\n답안12 = 'RandomForest'\n",
+          "reason": "dt_model 로 검증 데이터가 아닌 학습 데이터를 예측함"
+        },
+        {
+          "code": "from sklearn.metrics import mean_absolute_error, r2_score\n\ndt_pred = dt_model.predict(X_valid)\nrf_pred = rf_model.predict(X_valid)\n\ndt_mae = mean_absolute_error(y_valid, dt_pred)\nrf_mae = mean_absolute_error(y_valid, rf_pred)\ndt_r2 = r2_score(y_valid, dt_pred)\nrf_r2 = r2_score(y_valid, rf_pred)\n\nprint('DecisionTree MAE:', round(dt_mae, 3), 'R2:', round(dt_r2, 3))\nprint('RandomForest MAE:', round(rf_mae, 3), 'R2:', round(rf_r2, 3))\n\n답안12 = 'DecisionTree'\n",
+          "reason": "MAE 가 더 큰 모델을 답으로 저장함"
+        }
+      ],
+      "expected_output": "DecisionTree MAE: 23.129 R2: 0.776\nRandomForest MAE: 16.407 R2: 0.891",
+      "explanation": "**왜 이렇게 푸는가**\n\n모델의 일반화 성능은 학습에 쓰지 않은 검증 데이터로 평가합니다. `predict(X_valid)` 로 예측값을 구하고 정답 `y_valid` 와 비교합니다. MAE(`mean_absolute_error`)는 오차의 절댓값 평균으로 단위가 타깃과 같은 kWh 이며 작을수록 좋습니다. R²(`r2_score`)는 타깃의 변동 중 모델이 설명한 비율로 1에 가까울수록 좋습니다. 두 함수 모두 `(정답, 예측)` 순서로 인자를 받습니다. 출력에서 랜덤포레스트의 MAE(16.407)가 의사결정나무(23.129)보다 작고 R² 도 더 높으므로(0.891 대 0.776) `답안12` 는 `'RandomForest'` 입니다.\n\n**오류가 있는 줄**\n\n- `from sklearn.metric import ...`: 모듈 이름은 `sklearn.metrics` 입니다. `ModuleNotFoundError` 가 납니다.\n- `dt_pred = dt_model.predict(X_train)`: 검증 성능을 보려면 `X_valid` 로 예측해야 합니다. 학습 데이터는 행 수가 달라 `y_valid` 와의 비교에서 오류가 납니다.\n- `mean_absolute_error(y_train, rf_pred)`: 정답이 `y_valid` 여야 합니다. `y_train` 과 `rf_pred` 는 길이가 달라 `ValueError` 가 납니다.\n- `r2_score(rf_pred, y_valid)`: 정답과 예측의 순서가 바뀌었습니다. 오류 없이 실행되지만 R² 값이 달라지므로 가장 놓치기 쉽습니다.\n\n**자주 틀리는 지점**\n\n- 오류 없이 실행되는 인자 순서 오류(`r2_score`)를 놓치기 쉽습니다. 출력된 R² 가 지문의 값과 같은지 확인하세요.\n- MAE 는 작을수록, R² 는 클수록 좋은 모델입니다. 두 지표의 방향을 혼동하지 마세요."
+    },
+    {
+      "no": 13,
+      "part": "modeling",
+      "title": "딥러닝 회귀 모델 구성·컴파일·학습",
+      "points": 14,
+      "minutes": 12,
+      "style": "write",
+      "given_code": "import tensorflow as tf\nfrom tensorflow.keras.models import Sequential\nfrom tensorflow.keras.layers import Input, Dense, Dropout\nfrom tensorflow.keras.callbacks import EarlyStopping\n\ntf.keras.utils.set_random_seed(42)\n",
+      "prompt": "다음 코드는 이미 실행되어 있습니다.\n\n```\nimport tensorflow as tf\nfrom tensorflow.keras.models import Sequential\nfrom tensorflow.keras.layers import Input, Dense, Dropout\nfrom tensorflow.keras.callbacks import EarlyStopping\n\ntf.keras.utils.set_random_seed(42)\n```\n\n스케일링한 데이터(`X_train_scaled`, `X_valid_scaled`)로 에너지 소비량을 예측하는 딥러닝 회귀 모델을 만들어 학습시키세요.\n\n- 모델은 `Sequential` 로 만들어 `model` 에 저장하세요. 층 구성은 다음과 같습니다.\n\n```\n입력(특성 수) → Dense 64 (relu) → Dense 32 (relu) → Dropout 0.1 → Dense 16 (relu) → 출력 Dense 1\n```\n\n- 입력층은 `Input(shape=(특성 수,))` 로 만들고, 특성 수는 `X_train_scaled.shape[1]` 로 구하세요.\n- 출력층은 노드 1개이며 활성화 함수를 지정하지 않습니다(`'linear'` 를 명시해도 됩니다).\n- `EarlyStopping` 을 `es` 에 저장하세요. 관찰 지표(`monitor`)는 `'val_loss'`, `patience` 는 5 입니다.\n- 컴파일은 optimizer `'adam'`, loss `'mse'`, metrics `['mae']` 로 하세요.\n- `model.fit` 은 `X_train_scaled`, `y_train` 으로 학습하고, `validation_data=(X_valid_scaled, y_valid)`, `epochs=30`, `batch_size=32`, `callbacks=[es]`, `verbose=0` 으로 지정하세요. 결과는 `history` 에 저장합니다.\n- 학습하기 전에 `model.summary()` 를 출력하세요.\n- 안내된 내용 외의 인자는 넣지 않습니다.\n\n이 셀을 올바르게 실행하면 다음과 같이 출력됩니다.\n\n```\nModel: \"sequential\"\n┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━┓\n┃ Layer (type)                    ┃ Output Shape           ┃       Param # ┃\n┡━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━┩\n│ dense (Dense)                   │ (None, 64)             │           768 │\n├─────────────────────────────────┼────────────────────────┼───────────────┤\n│ dense_1 (Dense)                 │ (None, 32)             │         2,080 │\n├─────────────────────────────────┼────────────────────────┼───────────────┤\n│ dropout (Dropout)               │ (None, 32)             │             0 │\n├─────────────────────────────────┼────────────────────────┼───────────────┤\n│ dense_2 (Dense)                 │ (None, 16)             │           528 │\n├─────────────────────────────────┼────────────────────────┼───────────────┤\n│ dense_3 (Dense)                 │ (None, 1)              │            17 │\n└─────────────────────────────────┴────────────────────────┴───────────────┘\n Total params: 3,393 (13.25 KB)\n Trainable params: 3,393 (13.25 KB)\n Non-trainable params: 0 (0.00 B)\n```",
+      "skeleton_code": "# [13번 문항] 여기에 답안코드를 작성하고 실행하세요.\n",
+      "answer_code": "model = Sequential([\n    Input(shape=(X_train_scaled.shape[1],)),\n    Dense(64, activation='relu'),\n    Dense(32, activation='relu'),\n    Dropout(0.1),\n    Dense(16, activation='relu'),\n    Dense(1),\n])\nmodel.summary()\n\nmodel.compile(optimizer='adam', loss='mse', metrics=['mae'])\n\nes = EarlyStopping(monitor='val_loss', patience=5)\n\nhistory = model.fit(X_train_scaled, y_train,\n                    validation_data=(X_valid_scaled, y_valid),\n                    epochs=30, batch_size=32, callbacks=[es], verbose=0)\n",
+      "check_code": "assert model.count_params() == 3393, model.count_params()\nassert es.patience == 5 and es.monitor == 'val_loss'\nassert 1 <= len(history.history['loss']) <= 30\nassert 'val_mae' in history.history",
+      "validation_rules": [
+        {
+          "type": "call",
+          "callee": "Sequential",
+          "label": "Sequential 모델을 model 에 저장",
+          "hint": "`Sequential` 로 모델을 만들어 변수 `model` 에 저장하세요. 층은 리스트로 넣거나 `add` 로 쌓을 수 있습니다.",
+          "assign": "model"
+        },
+        {
+          "type": "any",
+          "rules": [
+            {
+              "type": "call",
+              "callee": "Input",
+              "label": "입력층 shape=(특성 수,)",
+              "hint": "`Input` 의 `shape` 는 튜플입니다. 특성 수는 `X_train_scaled.shape[1]` 로 구하세요.",
+              "params": [
+                {
+                  "kw": "shape",
+                  "pos": 0,
+                  "value": [
+                    "(X_train_scaled.shape[1],)",
+                    "(X_train_scaled.shape[-1],)",
+                    "(X_train.shape[1],)",
+                    "(X_valid_scaled.shape[1],)",
+                    "(X.shape[1],)",
+                    "(11,)"
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "regex",
+              "pattern": "Dense\\((units=)?64,(activation='relu',)?input_dim=(X_train_scaled\\.shape\\[1\\]|X_train_scaled\\.shape\\[-1\\]|X_train\\.shape\\[1\\]|X_valid_scaled\\.shape\\[1\\]|X\\.shape\\[1\\]|11)",
+              "label": "입력층 shape=(특성 수,)",
+              "hint": "`Dense` 의 `input_dim` 으로 특성 수를 줄 수도 있습니다."
+            },
+            {
+              "type": "regex",
+              "pattern": "input_shape=\\((X_train_scaled\\.shape\\[1\\]|X_train_scaled\\.shape\\[-1\\]|X_train\\.shape\\[1\\]|X_valid_scaled\\.shape\\[1\\]|X\\.shape\\[1\\]|11),\\)",
+              "label": "입력층 shape=(특성 수,)",
+              "hint": "`input_shape` 에 `(특성 수,)` 튜플을 줄 수도 있습니다."
+            }
+          ],
+          "label": "입력층: 특성 수",
+          "hint": "`Input(shape=(X_train_scaled.shape[1],))` 로 입력층을 만드세요."
+        },
+        {
+          "type": "regex",
+          "pattern": "Dense\\((units=)?64,(?:(activation=)?'relu'|input_dim=(X_train_scaled\\.shape\\[1\\]|X_train_scaled\\.shape\\[-1\\]|X_train\\.shape\\[1\\]|X_valid_scaled\\.shape\\[1\\]|X\\.shape\\[1\\]|11),activation='relu'|activation='relu',input_dim=(X_train_scaled\\.shape\\[1\\]|X_train_scaled\\.shape\\[-1\\]|X_train\\.shape\\[1\\]|X_valid_scaled\\.shape\\[1\\]|X\\.shape\\[1\\]|11)|(activation=)?'relu',input_shape=\\((X_train_scaled\\.shape\\[1\\]|X_train_scaled\\.shape\\[-1\\]|X_train\\.shape\\[1\\]|X_valid_scaled\\.shape\\[1\\]|X\\.shape\\[1\\]|11),\\)|input_shape=\\((X_train_scaled\\.shape\\[1\\]|X_train_scaled\\.shape\\[-1\\]|X_train\\.shape\\[1\\]|X_valid_scaled\\.shape\\[1\\]|X\\.shape\\[1\\]|11),\\),activation='relu')\\)[\\s\\S]*Dense\\((units=)?32,(activation=)?'relu'\\)[\\s\\S]*Dropout\\((rate=)?0\\.1\\)[\\s\\S]*Dense\\((units=)?16,(activation=)?'relu'\\)[\\s\\S]*Dense\\((units=)?1(,activation='linear')?\\)",
+          "label": "층 구성: 64(relu) - 32(relu) - Dropout 0.1 - 16(relu) - 1",
+          "hint": "층 순서와 노드 수, 활성화 함수(은닉층 `relu`, 출력층은 노드 1개)를 지문과 같게 쓰세요. Dropout 의 위치에 주의하세요."
+        },
+        {
+          "type": "call",
+          "callee": "EarlyStopping",
+          "label": "EarlyStopping: val_loss, patience=5",
+          "hint": "`monitor` 는 `'val_loss'`, `patience` 는 5 이며 결과는 `es` 에 저장합니다.",
+          "assign": "es",
+          "params": [
+            {
+              "kw": "monitor",
+              "value": "'val_loss'"
+            },
+            {
+              "kw": "patience",
+              "value": "5"
+            }
+          ]
+        },
+        {
+          "type": "call",
+          "callee": "model.compile",
+          "label": "compile: adam / mse / mae",
+          "hint": "회귀의 손실은 `mse`, 지표는 `['mae']` 입니다. 옵티마이저는 `'adam'` 입니다.",
+          "params": [
+            {
+              "kw": "optimizer",
+              "pos": 0,
+              "value": "'adam'"
+            },
+            {
+              "kw": "loss",
+              "pos": 1,
+              "value": [
+                "'mse'",
+                "'mean_squared_error'"
+              ]
+            },
+            {
+              "kw": "metrics",
+              "value": "['mae']"
+            }
+          ]
+        },
+        {
+          "type": "token",
+          "value": "model.summary()",
+          "label": "model.summary() 출력",
+          "hint": "모델 구조를 표로 출력하는 메서드를 호출하세요."
+        },
+        {
+          "type": "call",
+          "callee": "model.fit",
+          "label": "fit: 학습 데이터, 검증 데이터, epochs, batch_size",
+          "hint": "학습은 스케일링한 학습 데이터로, 검증은 `validation_data=(X_valid_scaled, y_valid)` 로 지정하세요. 결과는 `history` 에 저장합니다.",
+          "assign": "history",
+          "params": [
+            {
+              "kw": "x",
+              "pos": 0,
+              "value": "X_train_scaled"
+            },
+            {
+              "kw": "y",
+              "pos": 1,
+              "value": "y_train"
+            },
+            {
+              "kw": "validation_data",
+              "value": "(X_valid_scaled,y_valid)"
+            },
+            {
+              "kw": "epochs",
+              "value": {
+                "min": 1,
+                "max": 30,
+                "int": true
+              }
+            },
+            {
+              "kw": "batch_size",
+              "value": "32"
+            },
+            {
+              "kw": "callbacks",
+              "value": "[es]"
+            },
+            {
+              "kw": "verbose",
+              "value": "0"
+            }
+          ]
+        },
+        {
+          "type": "forbid",
+          "pattern": "'(sigmoid|softmax|selu|tanh)'",
+          "label": "지문에 없는 활성화 함수 금지",
+          "hint": "은닉층 활성화 함수는 `relu` 입니다. 회귀 출력층에는 `sigmoid`, `softmax` 를 쓰지 않습니다."
+        },
+        {
+          "type": "forbid",
+          "pattern": "restore_best_weights|accuracy|binary_crossentropy|categorical_crossentropy",
+          "label": "안내되지 않은 인자·분류용 설정 금지",
+          "hint": "`EarlyStopping` 에는 `monitor` 와 `patience` 만 지정하고, 회귀에는 분류용 손실·지표를 쓰지 않습니다."
+        }
+      ],
+      "negative_tests": [
+        {
+          "code": "model = Sequential([\n    Input(shape=(X_train_scaled.shape[1],)),\n    Dense(64, activation='selu'),\n    Dense(32, activation='relu'),\n    Dropout(0.1),\n    Dense(16, activation='relu'),\n    Dense(1),\n])\nmodel.summary()\n\nmodel.compile(optimizer='adam', loss='mse', metrics=['mae'])\n\nes = EarlyStopping(monitor='val_loss', patience=5)\n\nhistory = model.fit(X_train_scaled, y_train,\n                    validation_data=(X_valid_scaled, y_valid),\n                    epochs=30, batch_size=32, callbacks=[es], verbose=0)\n",
+          "reason": "은닉층 활성화 함수를 relu 가 아닌 selu 로 씀"
+        },
+        {
+          "code": "model = Sequential([\n    Input(shape=(X_train_scaled.shape[1],)),\n    Dense(64, activation='relu'),\n    Dense(32, activation='relu'),\n    Dropout(0.1),\n    Dense(16, activation='relu'),\n    Dense(1, activation='sigmoid'),\n])\nmodel.summary()\n\nmodel.compile(optimizer='adam', loss='binary_crossentropy', metrics=['accuracy'])\n\nes = EarlyStopping(monitor='val_loss', patience=5)\n\nhistory = model.fit(X_train_scaled, y_train,\n                    validation_data=(X_valid_scaled, y_valid),\n                    epochs=30, batch_size=32, callbacks=[es], verbose=0)\n",
+          "reason": "회귀 문제에 sigmoid 출력과 분류용 loss/metrics 를 사용함"
+        },
+        {
+          "code": "model = Sequential([\n    Input(shape=(X_train_scaled.shape[1],)),\n    Dense(64, activation='relu'),\n    Dense(32, activation='relu'),\n    Dropout(0.1),\n    Dense(16, activation='relu'),\n    Dense(1),\n])\nmodel.summary()\n\nmodel.compile(optimizer='adam', loss='mse', metrics=['mae'])\n\nes = EarlyStopping(monitor='val_loss', patience=5)\n\nhistory = model.fit(X_train, y_train,\n                    validation_data=(X_valid, y_valid),\n                    epochs=30, batch_size=32, callbacks=[es], verbose=0)\n",
+          "reason": "스케일링하지 않은 X_train, X_valid 로 학습함"
+        },
+        {
+          "code": "model = Sequential([\n    Input(shape=(X_train_scaled.shape[1],)),\n    Dense(64, activation='relu'),\n    Dense(32, activation='relu'),\n    Dropout(0.1),\n    Dense(16, activation='relu'),\n    Dense(1),\n])\nmodel.summary()\n\nmodel.compile(optimizer='adam', loss='mse', metrics=['mae'])\n\nes = EarlyStopping(monitor='val_loss', patience=5)\n\nhistory = model.fit(X_train_scaled, y_train,\n                    validation_data=(X_valid_scaled, y_valid),\n                    epochs=30, batch_size=32, verbose=0)\n",
+          "reason": "callbacks=[es] 를 fit 에 전달하지 않음"
+        },
+        {
+          "code": "model = Sequential([\n    Input(shape=(X_train_scaled.shape[1],)),\n    Dense(64, activation='relu'),\n    Dropout(0.1),\n    Dense(32, activation='relu'),\n    Dense(16, activation='relu'),\n    Dense(1),\n])\nmodel.summary()\n\nmodel.compile(optimizer='adam', loss='mse', metrics=['mae'])\n\nes = EarlyStopping(monitor='val_loss', patience=5)\n\nhistory = model.fit(X_train_scaled, y_train,\n                    validation_data=(X_valid_scaled, y_valid),\n                    epochs=30, batch_size=32, callbacks=[es], verbose=0)\n",
+          "reason": "Dropout 위치가 지문의 층 구성과 다름"
+        },
+        {
+          "code": "model = Sequential([\n    Input(shape=(X_train_scaled.shape[1],)),\n    Dense(64, activation='relu'),\n    Dense(32, activation='relu'),\n    Dropout(0.1),\n    Dense(16, activation='relu'),\n    Dense(1),\n])\nmodel.summary()\n\nmodel.compile(optimizer='adam', loss='mse', metrics=['mae'])\n\nes = EarlyStopping(monitor='val_loss', patience=5, restore_best_weights=True)\n\nhistory = model.fit(X_train_scaled, y_train,\n                    validation_data=(X_valid_scaled, y_valid),\n                    epochs=30, batch_size=32, callbacks=[es], verbose=0)\n",
+          "reason": "안내되지 않은 인자를 추가함"
+        }
+      ],
+      "expected_output": "Model: \"sequential\"\n┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━┓\n┃ Layer (type)                    ┃ Output Shape           ┃       Param # ┃\n┡━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━┩\n│ dense (Dense)                   │ (None, 64)             │           768 │\n├─────────────────────────────────┼────────────────────────┼───────────────┤\n│ dense_1 (Dense)                 │ (None, 32)             │         2,080 │\n├─────────────────────────────────┼────────────────────────┼───────────────┤\n│ dropout (Dropout)               │ (None, 32)             │             0 │\n├─────────────────────────────────┼────────────────────────┼───────────────┤\n│ dense_2 (Dense)                 │ (None, 16)             │           528 │\n├─────────────────────────────────┼────────────────────────┼───────────────┤\n│ dense_3 (Dense)                 │ (None, 1)              │            17 │\n└─────────────────────────────────┴────────────────────────┴───────────────┘\n Total params: 3,393 (13.25 KB)\n Trainable params: 3,393 (13.25 KB)\n Non-trainable params: 0 (0.00 B)",
+      "explanation": "**왜 이렇게 푸는가**\n\n- 입력층: `Input(shape=(X_train_scaled.shape[1],))` 는 입력 특성 수(여기서는 11개)를 튜플로 지정합니다. 원소가 하나인 튜플은 쉼표가 필요합니다. 첫 `Dense` 에 `input_dim=특성 수` 나 `input_shape=(특성 수,)` 를 줘도 채점에서 인정하지만, 이 교재는 `Input` 층을 따로 두는 방식을 표준으로 씁니다.\n- 은닉층: `Dense(64, activation='relu')` 처럼 노드 수와 활성화 함수를 지정합니다. `Dropout(0.1)` 은 학습 중 노드의 10% 를 무작위로 0 으로 만들어 과적합을 줄이며, 지문의 순서대로 `Dense 32` 다음에 둡니다.\n- 출력층: 회귀는 연속값 하나를 내므로 노드 1개이고 활성화 함수는 쓰지 않습니다. `Dense(1)` 은 `activation='linear'` 와 같습니다. 출력 범위를 제한하는 `sigmoid`, `softmax` 는 쓰지 않습니다.\n- 컴파일: 회귀의 손실은 평균제곱오차 `mse`, 평가지표는 `mae` 입니다. `accuracy` 는 분류용입니다.\n- `EarlyStopping(monitor='val_loss', patience=5)`: 검증 손실이 5번 연속 줄지 않으면 학습을 멈춥니다. `callbacks=[es]` 로 `fit` 에 전달해야 적용됩니다.\n- `fit`: 학습에는 스케일링한 `X_train_scaled`, 검증에는 `validation_data=(X_valid_scaled, y_valid)` 를 씁니다. `history` 에 저장해야 학습 기록을 이후에 사용할 수 있습니다.\n\n`model.summary()` 의 파라미터 수는 입력 11개 기준으로 11x64+64=768, 64x32+32=2,080, 32x16+16=528, 16x1+1=17 이며 합계 3,393 입니다.\n\n**자주 틀리는 지점**\n\n- 분류 모델처럼 출력층에 `sigmoid`, 손실에 `binary_crossentropy`, 지표에 `accuracy` 를 쓰는 경우가 있습니다. 회귀는 `Dense(1)`, `mse`, `mae` 입니다.\n- 스케일링 전의 `X_train`, `X_valid` 를 넣으면 코드는 실행되지만 지문의 조건과 달라집니다. 딥러닝 모델에는 스케일링한 데이터를 씁니다.\n- `es` 를 만들기만 하고 `callbacks=[es]` 를 빠뜨리면 조기 종료가 적용되지 않습니다.\n- 지문이 정하지 않은 `restore_best_weights` 같은 인자를 추가하면 조건과 달라집니다.\n- 동치 코드: `model = Sequential()` 뒤에 `model.add(...)` 로 층을 하나씩 추가해도 같은 모델입니다."
+    },
+    {
+      "no": 14,
+      "part": "modeling",
+      "title": "모델 성능 평가 및 시뮬레이션",
+      "points": 10,
+      "minutes": 9,
+      "style": "write",
+      "given_code": "from sklearn.metrics import mean_absolute_error, r2_score\n\nnew_data = pd.DataFrame([{\n    'line': 'B', 'shift': 'night', 'production_units': 540,\n    'machine_load': 68.0, 'temperature': 24.5, 'humidity': 48.0, 'run_hours': 6.5\n}])\n",
+      "prompt": "다음 코드는 이미 실행되어 있습니다.\n\n```\nfrom sklearn.metrics import mean_absolute_error, r2_score\n\nnew_data = pd.DataFrame([{\n    'line': 'B', 'shift': 'night', 'production_units': 540,\n    'machine_load': 68.0, 'temperature': 24.5, 'humidity': 48.0, 'run_hours': 6.5\n}])\n```\n\n13번에서 학습한 딥러닝 모델 `model` 의 성능을 검증 데이터로 평가하고, 새로운 운영 조건 `new_data` 의 에너지 소비량을 예측하세요. `predict` 에는 `verbose=0` 을 지정해 진행 표시줄이 출력되지 않게 합니다.\n\n- (14-1) `model.predict` 로 스케일링한 검증 데이터 `X_valid_scaled` 의 예측값을 구해 `nn_pred` 에 저장하세요. `nn_pred` 와 `y_valid` 로 MAE 를 `nn_mae`, R² 를 `nn_r2` 에 저장하고, 소수 셋째 자리까지 반올림해 `print('MAE:', ...)`, `print('R2:', ...)` 형식으로 출력하세요.\n- (14-2) `new_data` 는 학습 데이터와 같은 전처리를 거치지 않은 한 건의 운영 조건입니다. 학습 때와 **같은 방법**으로 변환하세요.\n  - `pd.get_dummies` 로 문자열 컬럼을 인코딩하고(`dtype=int`), `reindex` 로 `X` 의 컬럼 구성·순서에 맞춰 `new_X` 에 저장하세요. 이 조건에 없는 범주의 컬럼은 0 으로 채웁니다(`fill_value=0`).\n  - 9번에서 학습한 `scaler` 로 `transform` 만 적용해 `new_scaled` 에 저장하세요. 새 입력으로 스케일러를 다시 학습시키지 않습니다.\n  - `model.predict` 로 예측해 `new_pred` 에 저장하고 `print` 로 출력하세요.\n\n이 셀을 올바르게 실행하면 다음과 같은 형식으로 출력됩니다. 딥러닝 학습 결과는 실행 환경에 따라 소수점 아래 값이 조금 다를 수 있습니다.\n\n```\nMAE: 15.627\nR2: 0.899\n[[538.9249]]\n```",
+      "skeleton_code": "# [14번 문항] 여기에 답안코드를 작성하고 실행하세요.\n",
+      "answer_code": "nn_pred = model.predict(X_valid_scaled, verbose=0)\nnn_mae = mean_absolute_error(y_valid, nn_pred)\nnn_r2 = r2_score(y_valid, nn_pred)\nprint('MAE:', round(nn_mae, 3))\nprint('R2:', round(nn_r2, 3))\n\nnew_X = pd.get_dummies(new_data, dtype=int).reindex(columns=X.columns, fill_value=0)\nnew_scaled = scaler.transform(new_X)\nnew_pred = model.predict(new_scaled, verbose=0)\nprint(new_pred)\n",
+      "check_code": "assert new_X.shape == (1, 11) and list(new_X.columns) == list(X.columns)\nassert new_X['line_B'].iloc[0] == 1 and new_X['shift_night'].iloc[0] == 1 and new_X['line_A'].iloc[0] == 0\nassert new_scaled.shape == (1, 11) and new_pred.shape == (1, 1)\nassert abs(new_scaled[0, 0] - (540 - X_train['production_units'].mean()) / X_train['production_units'].std(ddof=0)) < 1e-6\nassert np.isfinite(float(new_pred[0][0]))\nassert nn_mae > 0 and nn_r2 < 1",
+      "validation_rules": [
+        {
+          "type": "call",
+          "callee": "model.predict",
+          "label": "nn_pred: 검증 데이터 예측",
+          "hint": "스케일링한 검증 특성 `X_valid_scaled` 로 예측하고 결과를 `nn_pred` 에 저장하세요.",
+          "assign": "nn_pred",
+          "params": [
+            {
+              "kw": "x",
+              "pos": 0,
+              "value": "X_valid_scaled"
+            }
+          ]
+        },
+        {
+          "type": "call",
+          "callee": "mean_absolute_error",
+          "label": "nn_mae: (y_valid, nn_pred)",
+          "hint": "정답 `y_valid` 를 먼저, 예측값을 나중에 넣고 `nn_mae` 에 저장하세요.",
+          "assign": "nn_mae",
+          "params": [
+            {
+              "kw": "y_true",
+              "pos": 0,
+              "value": "y_valid"
+            },
+            {
+              "kw": "y_pred",
+              "pos": 1,
+              "value": "nn_pred"
+            }
+          ]
+        },
+        {
+          "type": "call",
+          "callee": "r2_score",
+          "label": "nn_r2: (y_valid, nn_pred)",
+          "hint": "`r2_score(정답, 예측)` 순서로 넣고 `nn_r2` 에 저장하세요.",
+          "assign": "nn_r2",
+          "params": [
+            {
+              "kw": "y_true",
+              "pos": 0,
+              "value": "y_valid"
+            },
+            {
+              "kw": "y_pred",
+              "pos": 1,
+              "value": "nn_pred"
+            }
+          ]
+        },
+        {
+          "type": "regex",
+          "pattern": "print\\('MAE:',round\\(nn_mae,3\\)\\)",
+          "label": "MAE 출력",
+          "hint": "지문의 형식(`MAE:` 와 소수 셋째 자리 반올림)으로 `print` 하세요."
+        },
+        {
+          "type": "regex",
+          "pattern": "print\\('R2:',round\\(nn_r2,3\\)\\)",
+          "label": "R² 출력",
+          "hint": "지문의 형식(`R2:` 와 소수 셋째 자리 반올림)으로 `print` 하세요."
+        },
+        {
+          "type": "call",
+          "callee": "pd.get_dummies",
+          "label": "새 입력도 get_dummies 로 인코딩",
+          "hint": "학습 때와 같이 문자열 컬럼을 `pd.get_dummies` 로 인코딩하세요(`dtype=int`).",
+          "params": [
+            {
+              "kw": "data",
+              "pos": 0,
+              "value": "new_data"
+            },
+            {
+              "kw": "dtype",
+              "value": "int"
+            }
+          ]
+        },
+        {
+          "type": "call",
+          "callee": ".reindex",
+          "label": "reindex 로 학습 특성 컬럼에 맞추기 → new_X",
+          "hint": "`reindex(columns=X.columns, fill_value=0)` 로 학습 때와 같은 컬럼 구성·순서로 맞추고 결과를 `new_X` 에 저장하세요.",
+          "assign": "new_X",
+          "params": [
+            {
+              "kw": "columns",
+              "value": [
+                "X.columns",
+                "X_train.columns",
+                "X_valid.columns"
+              ]
+            },
+            {
+              "kw": "fill_value",
+              "value": "0"
+            }
+          ]
+        },
+        {
+          "type": "call",
+          "callee": "scaler.transform",
+          "label": "scaler.transform → new_scaled",
+          "hint": "9번에서 학습한 `scaler` 로 `transform` 만 적용하고 결과를 `new_scaled` 에 저장하세요.",
+          "assign": "new_scaled",
+          "params": [
+            {
+              "pos": 0,
+              "value": "new_X"
+            }
+          ]
+        },
+        {
+          "type": "forbid",
+          "pattern": "fit_transform\\(new|scaler\\.fit\\(",
+          "label": "새 입력으로 스케일러 재학습 금지",
+          "hint": "새 입력에는 `fit` 을 쓰지 않고 `transform` 만 씁니다. 표본 한 건의 평균·표준편차로 다시 학습하면 안 됩니다."
+        },
+        {
+          "type": "call",
+          "callee": "model.predict",
+          "label": "new_pred: 새 입력 예측",
+          "hint": "스케일링한 `new_scaled` 를 넣어 예측하고 결과를 `new_pred` 에 저장하세요.",
+          "assign": "new_pred",
+          "params": [
+            {
+              "kw": "x",
+              "pos": 0,
+              "value": "new_scaled"
+            }
+          ]
+        },
+        {
+          "type": "regex",
+          "pattern": "print\\(.*new_pred",
+          "label": "예측값 출력",
+          "hint": "`new_pred` 를 `print` 로 출력하세요."
+        }
+      ],
+      "negative_tests": [
+        {
+          "code": "nn_pred = model.predict(X_valid_scaled, verbose=0)\nnn_mae = mean_absolute_error(y_valid, nn_pred)\nnn_r2 = r2_score(y_valid, nn_pred)\nprint('MAE:', round(nn_mae, 3))\nprint('R2:', round(nn_r2, 3))\n\nnew_X = pd.get_dummies(new_data, dtype=int).reindex(columns=X.columns, fill_value=0)\nnew_scaled = scaler.fit_transform(new_X)\nnew_pred = model.predict(new_scaled, verbose=0)\nprint(new_pred)\n",
+          "reason": "새 입력에 fit_transform 을 써서 스케일러를 다시 학습시킴"
+        },
+        {
+          "code": "nn_pred = model.predict(X_valid_scaled, verbose=0)\nnn_mae = mean_absolute_error(y_valid, nn_pred)\nnn_r2 = r2_score(y_valid, nn_pred)\nprint('MAE:', round(nn_mae, 3))\nprint('R2:', round(nn_r2, 3))\n\nnew_X = pd.get_dummies(new_data, dtype=int)\nnew_scaled = scaler.transform(new_X)\nnew_pred = model.predict(new_scaled, verbose=0)\nprint(new_pred)\n",
+          "reason": "reindex 로 학습 특성 컬럼에 맞추지 않아 컬럼 구성이 달라짐"
+        },
+        {
+          "code": "nn_pred = model.predict(X_valid_scaled, verbose=0)\nnn_mae = mean_absolute_error(y_valid, nn_pred)\nnn_r2 = r2_score(y_valid, nn_pred)\nprint('MAE:', round(nn_mae, 3))\nprint('R2:', round(nn_r2, 3))\n\nnew_X = pd.get_dummies(new_data, dtype=int).reindex(columns=X.columns, fill_value=0)\nnew_scaled = scaler.transform(new_X)\nnew_pred = model.predict(new_X, verbose=0)\nprint(new_pred)\n",
+          "reason": "스케일링하지 않은 new_X 로 예측함"
+        },
+        {
+          "code": "nn_pred = model.predict(X_valid_scaled, verbose=0)\nnn_mae = mean_absolute_error(y_valid, nn_pred)\nnn_r2 = r2_score(nn_pred, y_valid)\nprint('MAE:', round(nn_mae, 3))\nprint('R2:', round(nn_r2, 3))\n\nnew_X = pd.get_dummies(new_data, dtype=int).reindex(columns=X.columns, fill_value=0)\nnew_scaled = scaler.transform(new_X)\nnew_pred = model.predict(new_scaled, verbose=0)\nprint(new_pred)\n",
+          "reason": "r2_score 의 정답과 예측 순서가 바뀜"
+        },
+        {
+          "code": "nn_pred = model.predict(X_valid, verbose=0)\nnn_mae = mean_absolute_error(y_valid, nn_pred)\nnn_r2 = r2_score(y_valid, nn_pred)\nprint('MAE:', round(nn_mae, 3))\nprint('R2:', round(nn_r2, 3))\n\nnew_X = pd.get_dummies(new_data, dtype=int).reindex(columns=X.columns, fill_value=0)\nnew_scaled = scaler.transform(new_X)\nnew_pred = model.predict(new_scaled, verbose=0)\nprint(new_pred)\n",
+          "reason": "스케일링하지 않은 X_valid 로 예측함"
+        }
+      ],
+      "expected_output": "MAE: 15.627\nR2: 0.899\n[[538.9249]]",
+      "explanation": "**왜 이렇게 푸는가**\n\n(14-1) 딥러닝 모델은 스케일링한 데이터로 학습했으므로 예측에도 `X_valid_scaled` 를 넣습니다. `model.predict` 는 (행 수, 1) 모양의 배열을 돌려주고 `mean_absolute_error(y_valid, nn_pred)`, `r2_score(y_valid, nn_pred)` 가 그대로 받아 계산합니다. 정답이 첫 번째 인자입니다. 이 데이터에서는 MAE 가 약 15.6, R² 가 약 0.90 이어서 12번의 랜덤포레스트(MAE 16.4, R² 0.891)와 비슷한 수준입니다. 딥러닝의 값은 실행 환경에 따라 조금 달라질 수 있어 `답안` 변수로 묻지 않습니다.\n\n(14-2) 새 입력은 학습 데이터와 컬럼 구성이 같아야 모델이 받아들입니다. 한 건뿐인 `new_data` 를 `pd.get_dummies` 로 인코딩하면 그 건에 있는 범주(`line_B`, `shift_night`)의 컬럼만 생기므로, `reindex(columns=X.columns, fill_value=0)` 로 학습 때의 11개 컬럼과 순서에 맞추고 없는 범주 컬럼(`line_A`, `line_C`, `shift_day`, `shift_evening`)은 0 으로 채웁니다. 그다음 학습 데이터로 학습한 `scaler` 의 평균·표준편차를 `transform` 으로 적용합니다. 예측한 `new_pred` 는 (1, 1) 모양의 배열이며 이 조건의 에너지 소비량(kWh) 예측값입니다.\n\n**자주 틀리는 지점**\n\n- 새 입력에 `scaler.fit_transform` 을 쓰면 한 건의 값으로 평균과 표준편차를 다시 계산해 모든 값이 0 이 됩니다. 새 입력에는 `transform` 만 씁니다.\n- `reindex` 를 빠뜨리면 컬럼 수와 순서가 달라져 `scaler.transform` 에서 오류가 납니다.\n- 스케일링하지 않은 `new_X` 를 `model.predict` 에 넣으면 코드는 실행되지만 예측값이 크게 틀립니다.\n- `r2_score` 의 인자 순서를 바꾸면 값이 달라집니다.\n- 출력은 (1, 1) 배열입니다. 값 하나만 꺼내려면 `new_pred[0][0]` 을 씁니다."
+    }
+  ]
+}
