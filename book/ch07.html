@@ -764,7 +764,7 @@ weighted avg       0.81      0.90      0.85       100
     <text x="32" y="398" font-size="12" fill="#94a3b8">왼쪽 그림은 개략도입니다 — 실제 데이터가 아닙니다.</text>
   </g>
 </svg></div><figcaption><span class="diagram__num">그림 7-6</span><span class="diagram__caption">회귀 지표 mse·mae·r2의 초점 차이</span></figcaption></figure>
-<p><strong>한 줄 요약</strong> — mse는 <strong>큰 오차에 민감한 점수</strong>, mae는 <strong>평균적인 오차 크기</strong>, r2는 <strong>0~1 사이의 설명력</strong>입니다.</p>
+<p><strong>한 줄 요약</strong> — mse는 <strong>큰 오차에 민감한 점수</strong>, mae는 <strong>평균적인 오차 크기</strong>, r2는 <strong>모델이 타깃의 변동을 설명한 정도</strong>로, 1 이하의 값이며 평균값으로 예측하는 것보다 못하면 음수가 됩니다.</p>
 <p>회귀에는 "맞혔다/틀렸다"가 없습니다. 예측값과 실제값의 <strong>차이(잔차)를 어떻게 요약하는가</strong>에 따라 지표가 달라집니다.</p>
 <div class="table-scroll" role="region" tabindex="0"><table>
 <thead>
@@ -792,7 +792,7 @@ weighted avg       0.81      0.90      0.85       100
 <td>r2</td>
 <td><code>r2_score</code></td>
 <td>타깃 분산 중 모델이 설명한 비율</td>
-<td>1에 가까울수록 좋음</td>
+<td>1 이하. 1에 가까울수록 좋고, 평균 예측보다 못하면 음수</td>
 </tr>
 </tbody>
 </table></div>
