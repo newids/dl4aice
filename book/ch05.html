@@ -289,6 +289,7 @@ model.compile(optimizer='adam', loss='mse', metrics=['mae'])
 <p>⚠️ <strong>시험 포인트 — 회귀 출력층에 활성화 함수를 넣지 마십시오</strong><br />
 회귀 출력층은 <code>Dense(1)</code>입니다. 여기에 <code>activation='sigmoid'</code>를 붙이면 출력이 0~1 사이의 값으로 제한되어 집값이나 잔여 수명처럼 범위가 넓은 값을 예측할 수 없습니다. 손실은 줄어들지 않고 <code>mae</code>가 큰 값에서 멈춥니다. 분류 코드를 복사해 회귀로 고칠 때 loss만 <code>mse</code>로 바꾸고 출력층의 <code>sigmoid</code>를 지우지 않는 실수가 특히 잦습니다.</p>
 </blockquote>
+<p><strong>더 알아보기</strong> — 각 손실 함수의 식과 기울기 유도는 선행 과정 교재 ml4aice의 <a href="https://newids.github.io/ml4aice/ch05.html">Ch05 선형회귀와 손실 함수</a>(평균제곱오차)와 <a href="https://newids.github.io/ml4aice/ch07.html">Ch07 로지스틱 회귀와 교차 엔트로피</a>에서 다룹니다.</p>
 <hr />
 <h3 id="직접-바꿔-보기-문제-유형이-바꾸는-compile-한-줄">직접 바꿔 보기 — 문제 유형이 바꾸는 compile 한 줄</h3>
 <p>문제 유형 탭을 바꾸면서 <code>loss</code>와 <code>metrics</code>가 어떻게 달라지는지 확인하십시오. 다중분류는 라벨이 <strong>원-핫인지 정수인지</strong>에 따라 손실 함수 이름이 달라집니다.</p>
