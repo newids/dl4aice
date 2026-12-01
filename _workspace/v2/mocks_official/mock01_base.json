@@ -1,0 +1,54 @@
+{
+  "id": "mock01",
+  "title": "실전 모의고사 1회 — 이진분류: 통신사 고객 이탈 예측",
+  "task_type": "binary",
+  "scenario": "통신사가 고객 3,000명의 가입 정보와 이탈 여부를 보유하고 있다. 어떤 고객이 서비스를 해지(이탈)할지 미리 예측하여 이탈 방지 마케팅의 대상을 고르려 한다. 데이터를 탐색·전처리하고, 머신러닝 세 가지 모델(DecisionTree, RandomForest, XGBoost)로 기준선을 만든 뒤, 딥러닝(Sequential API)으로 이탈 확률을 예측하는 모델을 만들어 평가하고 신규 고객 1명에 적용하시오. 이 연습 문제는 공개된 출제 범위를 바탕으로 새로 만든 문제이며 실제 시험 문제가 아니다.",
+  "dataset": {
+    "file": "telco_churn.csv",
+    "target": "churn",
+    "description": "통신사 고객 3,000명의 가입 정보와 이탈 여부. 타깃 churn 은 0(유지) 약 70%, 1(이탈) 약 30% 로 불균형이다. total_fee 에 결측치 5%(150건)가 있고, monthly_fee 에 IQR 기준 이상치가 소수 포함되어 있으며, customer_id 는 예측에 쓰지 않는 식별자다. 실제 시험에서는 CSV 가 주어지지만 여기서는 setup_code 로 동일한 파일을 직접 생성한다.",
+    "columns": [
+      {
+        "name": "customer_id",
+        "dtype": "str",
+        "desc": "고객 식별 번호 (예측에 쓰지 않는 식별자)"
+      },
+      {
+        "name": "tenure_months",
+        "dtype": "int",
+        "desc": "가입 기간(개월), 1~72"
+      },
+      {
+        "name": "monthly_fee",
+        "dtype": "float",
+        "desc": "월 요금"
+      },
+      {
+        "name": "total_fee",
+        "dtype": "float",
+        "desc": "누적 결제 금액 (결측치 있음)"
+      },
+      {
+        "name": "contract_type",
+        "dtype": "str",
+        "desc": "계약 유형: month / one_year / two_year"
+      },
+      {
+        "name": "internet_service",
+        "dtype": "str",
+        "desc": "인터넷 서비스: dsl / fiber / no"
+      },
+      {
+        "name": "support_calls",
+        "dtype": "int",
+        "desc": "고객센터 문의 횟수"
+      },
+      {
+        "name": "churn",
+        "dtype": "int",
+        "desc": "타깃: 이탈 여부 (0 = 유지, 1 = 이탈)"
+      }
+    ],
+    "setup_code": "import tensorflow as tf      # [환경] pandas보다 먼저 import\nimport numpy as np\nimport pandas as pd\n\nrng = np.random.default_rng(42)\nn = 3000\n\ncustomer_id = np.array([f'C{i:05d}' for i in range(1, n + 1)])\ntenure_months = rng.integers(1, 73, n)\nmonthly_fee = np.round(rng.normal(65, 18, n).clip(20, 130), 2)\ncontract_type = rng.choice(['month', 'one_year', 'two_year'], n, p=[0.5, 0.3, 0.2])\ninternet_service = rng.choice(['dsl', 'fiber', 'no'], n, p=[0.35, 0.45, 0.20])\nsupport_calls = rng.poisson(1.2, n)\ntotal_fee = np.round(tenure_months * monthly_fee * rng.normal(1.0, 0.05, n), 2)\n\ncontract_bonus = np.where(contract_type == 'month', 0.9,\n                          np.where(contract_type == 'one_year', 0.0, -0.9))\ninternet_bonus = np.where(internet_service == 'fiber', 0.5,\n                          np.where(internet_service == 'dsl', 0.0, -0.5))\nscore = (-0.045 * tenure_months + 0.015 * monthly_fee\n         + 0.40 * support_calls + contract_bonus + internet_bonus)\nprob = 1 / (1 + np.exp(-((score - score.mean()) - 1.2)))\nchurn = rng.binomial(1, prob)\n\ndf_raw = pd.DataFrame({\n    'customer_id': customer_id,\n    'tenure_months': tenure_months,\n    'monthly_fee': monthly_fee,\n    'total_fee': total_fee,\n    'contract_type': contract_type,\n    'internet_service': internet_service,\n    'support_calls': support_calls,\n    'churn': churn,\n})\nmiss_idx = rng.choice(n, size=int(n * 0.05), replace=False)\ndf_raw.loc[miss_idx, 'total_fee'] = np.nan\ndf_raw.to_csv('telco_churn.csv', index=False)\nprint('데이터 파일 생성 완료: telco_churn.csv')\n"
+  }
+}

@@ -1,0 +1,59 @@
+{
+  "id": "mock03",
+  "title": "실전 모의고사 3회 — 회귀: 스마트팩토리 전력 에너지 소비량 예측",
+  "task_type": "regression",
+  "scenario": "스마트팩토리를 운영하는 제조사가 생산 라인·근무조별 에너지 소비량(kWh)을 미리 예측해 전력 계약과 설비 가동 계획을 최적화하려 합니다. 생산량, 설비 부하율, 환경(온도·습도), 가동 시간과 생산 라인·근무조 정보가 담긴 근무조 단위 기록 데이터가 주어집니다. 탐색과 전처리부터 머신러닝 3종, 딥러닝 회귀 모델, 신규 운영 조건 예측까지 하나의 파이프라인으로 구현하십시오. 이 회차는 **연속형 타깃(회귀)** 이므로 출력층·손실 함수·평가지표·`stratify` 사용 여부가 분류 회차와 달라지는 지점에 주의하십시오.",
+  "dataset": {
+    "file": "factory_energy.csv",
+    "target": "energy_kwh",
+    "description": "근무조 단위 공장 운영 기록 2,000건. 타깃 energy_kwh 는 연속형(kWh)이며 생산량·부하율·온도·가동 시간과 부분적으로 비선형 관계가 있습니다. temperature(수치형)와 shift(범주형)에 각각 약 3% 의 결측이 있고, production_units 에는 센서 오류로 보이는 극단값이 12건 섞여 있습니다.",
+    "columns": [
+      {
+        "name": "record_id",
+        "dtype": "string",
+        "desc": "기록 식별자 (예측에 쓰지 않음)"
+      },
+      {
+        "name": "line",
+        "dtype": "string",
+        "desc": "생산 라인 (A / B / C)"
+      },
+      {
+        "name": "shift",
+        "dtype": "string",
+        "desc": "근무조 (day / evening / night), 결측 있음"
+      },
+      {
+        "name": "production_units",
+        "dtype": "int",
+        "desc": "근무조 생산량(개), 극단값 포함"
+      },
+      {
+        "name": "machine_load",
+        "dtype": "float",
+        "desc": "설비 평균 부하율(%)"
+      },
+      {
+        "name": "temperature",
+        "dtype": "float",
+        "desc": "공장 내부 평균 온도(섭씨), 결측 있음"
+      },
+      {
+        "name": "humidity",
+        "dtype": "float",
+        "desc": "평균 습도(%)"
+      },
+      {
+        "name": "run_hours",
+        "dtype": "float",
+        "desc": "설비 가동 시간(시간)"
+      },
+      {
+        "name": "energy_kwh",
+        "dtype": "float",
+        "desc": "타깃: 에너지 소비량(kWh)"
+      }
+    ],
+    "setup_code": "import tensorflow as tf\nimport numpy as np\nimport pandas as pd\n\nrng = np.random.default_rng(42)\nn = 2000\n\nrecord_id = [f'R{i:05d}' for i in range(1, n + 1)]\nline = rng.choice(['A', 'B', 'C'], n, p=[0.40, 0.35, 0.25])\nshift = rng.choice(['day', 'evening', 'night'], n, p=[0.40, 0.35, 0.25])\nproduction_units = np.round(rng.normal(500, 80, n).clip(200, 800)).astype(int)\nmachine_load = np.round(rng.uniform(30, 95, n), 1)\ntemperature = np.round(rng.normal(22, 5, n), 1)\nhumidity = np.round(rng.uniform(30, 80, n), 1)\nrun_hours = np.round(rng.uniform(4, 8, n), 1)\n\nline_effect = pd.Series(line).map({'A': 0, 'B': 25, 'C': -20}).to_numpy()\nshift_effect = pd.Series(shift).map({'day': 0, 'evening': 12, 'night': -10}).to_numpy()\n\nenergy_kwh = (\n    80\n    + 0.45 * production_units\n    + 1.2 * machine_load\n    + 0.025 * (machine_load - 60) ** 2\n    + 0.35 * (temperature - 22) ** 2\n    + 0.15 * (humidity - 55)\n    + 18 * run_hours\n    + 0.0006 * production_units * machine_load\n    + line_effect\n    + shift_effect\n    + rng.normal(0, 12, n)\n)\nenergy_kwh = np.round(energy_kwh, 1)\n\ndf_raw = pd.DataFrame({\n    'record_id': record_id,\n    'line': line,\n    'shift': shift,\n    'production_units': production_units,\n    'machine_load': machine_load,\n    'temperature': temperature,\n    'humidity': humidity,\n    'run_hours': run_hours,\n    'energy_kwh': energy_kwh,\n})\n\nout_idx = rng.choice(n, size=12, replace=False)\ndf_raw.loc[out_idx, 'production_units'] = rng.integers(1500, 2500, 12)\ndf_raw.loc[rng.choice(n, size=int(n * 0.03), replace=False), 'temperature'] = np.nan\ndf_raw.loc[rng.choice(n, size=int(n * 0.03), replace=False), 'shift'] = np.nan\n\ndf_raw.to_csv('factory_energy.csv', index=False)\nprint('데이터 파일 생성 완료: factory_energy.csv', df_raw.shape)\n"
+  }
+}
