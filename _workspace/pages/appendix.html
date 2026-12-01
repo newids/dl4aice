@@ -20,15 +20,15 @@
 <table class="v2-ap-table">
 <thead><tr><th>묶음</th><th>문항</th><th>1단 흐름</th></tr></thead>
 <tbody>
-<tr><th scope="row"><a href="#ap-import">A. 첫 셀 임포트</a></th><td>문항 1</td><td>텐서플로 → 넘파이·판다스 → 그래프 둘 → 사이킷런 넷 → 케라스 셋</td></tr>
-<tr><th scope="row"><a href="#ap-prep">B. 결측치 · 이상치 · 인코딩</a></th><td>문항 4~6</td><td>결측치 채우기 → IQR 경계 구하기 → 범위 안의 행만 남기기 → 인덱스 다시 매기기 → 원-핫 인코딩</td></tr>
-<tr><th scope="row"><a href="#ap-split">C. 분리와 스케일링</a></th><td>문항 7</td><td>X·y 나누기 → 학습·평가 분리 → 스케일러 만들기 → 학습 데이터에 fit_transform → 평가 데이터에 transform</td></tr>
-<tr><th scope="row"><a href="#ap-ml">D. 머신러닝 모델 학습과 평가</a></th><td>문항 8~10</td><td>모델 만들기 → fit → predict → 지표 출력</td></tr>
-<tr><th scope="row"><a href="#ap-model">E. 딥러닝 모델 구성</a></th><td>문항 11</td><td>입력 → 은닉층 → Dropout → 은닉층 → 출력층</td></tr>
-<tr><th scope="row"><a href="#ap-fit">F. 컴파일 · 콜백 · 학습</a></th><td>문항 11~12</td><td>compile → EarlyStopping → ModelCheckpoint → fit</td></tr>
-<tr><th scope="row"><a href="#ap-curve">G. 학습 곡선</a></th><td>문항 13</td><td>loss 선 → val_loss 선 → 축 이름 → 범례 → show</td></tr>
-<tr><th scope="row"><a href="#ap-eval">H. 평가와 예측값 변환</a></th><td>문항 14 앞부분</td><td>evaluate → predict → 클래스로 변환 → 지표 출력</td></tr>
-<tr><th scope="row"><a href="#ap-new">I. 새 입력 한 건 예측</a></th><td>문항 14 뒷부분</td><td>표로 만들기 → 같은 인코딩 → 컬럼 맞추기 → 같은 스케일러로 변환 → 예측</td></tr>
+<tr><th scope="row"><a href="#ap-import">A. 첫 셀 임포트</a></th><td>문항 1~2</td><td>텐서플로 → 넘파이·판다스 → 그래프 둘 → 사이킷런 넷 → 케라스 셋</td></tr>
+<tr><th scope="row"><a href="#ap-prep">B. 결측치 · 이상치 · 인코딩</a></th><td>문항 5~7</td><td>결측치 채우기 → IQR 경계 구하기 → 범위 안의 행만 남기기 → 인덱스 다시 매기기 → 원-핫 인코딩</td></tr>
+<tr><th scope="row"><a href="#ap-split">C. 분리와 스케일링</a></th><td>문항 8~9</td><td>X·y 나누기 → 학습·평가 분리 → 스케일러 만들기 → 학습 데이터에 fit_transform → 평가 데이터에 transform</td></tr>
+<tr><th scope="row"><a href="#ap-ml">D. 머신러닝 모델 학습과 평가</a></th><td>문항 10</td><td>모델 만들기 → fit → predict → 지표 출력</td></tr>
+<tr><th scope="row"><a href="#ap-model">E. 딥러닝 모델 구성</a></th><td>문항 13</td><td>입력 → 은닉층 → Dropout → 은닉층 → 출력층</td></tr>
+<tr><th scope="row"><a href="#ap-fit">F. 컴파일 · 콜백 · 학습</a></th><td>문항 13</td><td>compile → EarlyStopping → ModelCheckpoint → fit</td></tr>
+<tr><th scope="row"><a href="#ap-curve">G. 학습 곡선</a></th><td>문항 14</td><td>loss 선 → val_loss 선 → 축 이름 → 범례 → show</td></tr>
+<tr><th scope="row"><a href="#ap-eval">H. 평가와 예측값 변환</a></th><td>문항 12</td><td>evaluate → predict → 클래스로 변환 → 지표 출력</td></tr>
+<tr><th scope="row"><a href="#ap-new">I. 새 입력 한 건 예측</a></th><td>AI 모델링 영역</td><td>표로 만들기 → 같은 인코딩 → 컬럼 맞추기 → 같은 스케일러로 변환 → 예측</td></tr>
 </tbody>
 </table>
 </div>
@@ -37,7 +37,7 @@
 
 <section class="v2-ap v2-wide" data-ap-unit="ap-import" aria-labelledby="ap-import">
 <h2 id="ap-import">A. 첫 셀 임포트</h2>
-<p class="v2-ap-where">쓰는 곳: 문항 1</p>
+<p class="v2-ap-where">쓰는 곳: 문항 1~2</p>
 
 <div class="v2-ap-block">
 <p class="v2-ap-head"><span class="v2-ap-tier v2-ap-tier--1">1단 흐름</span></p>
@@ -84,7 +84,7 @@ from tensorflow.keras.callbacks import EarlyStopping, ModelCheckpoint
 
 <section class="v2-ap v2-wide" data-ap-unit="ap-prep" aria-labelledby="ap-prep">
 <h2 id="ap-prep">B. 결측치 · 이상치 · 인코딩</h2>
-<p class="v2-ap-where">쓰는 곳: 문항 4~6</p>
+<p class="v2-ap-where">쓰는 곳: 문항 5~7</p>
 
 <div class="v2-ap-block">
 <p class="v2-ap-head"><span class="v2-ap-tier v2-ap-tier--1">1단 흐름</span></p>
@@ -131,7 +131,7 @@ df = pd.get_dummies(df, columns=[&#x27;contract&#x27;], dtype=int)
 
 <section class="v2-ap v2-wide" data-ap-unit="ap-split" aria-labelledby="ap-split">
 <h2 id="ap-split">C. 분리와 스케일링</h2>
-<p class="v2-ap-where">쓰는 곳: 문항 7</p>
+<p class="v2-ap-where">쓰는 곳: 문항 8~9</p>
 
 <div class="v2-ap-block">
 <p class="v2-ap-head"><span class="v2-ap-tier v2-ap-tier--1">1단 흐름</span></p>
@@ -178,7 +178,7 @@ X_test_scaled = scaler.transform(X_test)
 
 <section class="v2-ap v2-wide" data-ap-unit="ap-ml" aria-labelledby="ap-ml">
 <h2 id="ap-ml">D. 머신러닝 모델 학습과 평가</h2>
-<p class="v2-ap-where">쓰는 곳: 문항 8~10</p>
+<p class="v2-ap-where">쓰는 곳: 문항 10</p>
 
 <div class="v2-ap-block">
 <p class="v2-ap-head"><span class="v2-ap-tier v2-ap-tier--1">1단 흐름</span></p>
@@ -217,7 +217,7 @@ print(accuracy_score(y_test, rf_pred))                                 # ④ 점
 
 <section class="v2-ap v2-wide" data-ap-unit="ap-model" aria-labelledby="ap-model">
 <h2 id="ap-model">E. 딥러닝 모델 구성</h2>
-<p class="v2-ap-where">쓰는 곳: 문항 11</p>
+<p class="v2-ap-where">쓰는 곳: 문항 13</p>
 
 <div class="v2-ap-block">
 <p class="v2-ap-head"><span class="v2-ap-tier v2-ap-tier--1">1단 흐름</span></p>
@@ -267,7 +267,7 @@ model = Model(inputs=inputs, outputs=outputs)        # ⑥ 처음과 끝을 묶�
 
 <section class="v2-ap v2-wide" data-ap-unit="ap-fit" aria-labelledby="ap-fit">
 <h2 id="ap-fit">F. 컴파일 · 콜백 · 학습</h2>
-<p class="v2-ap-where">쓰는 곳: 문항 11~12</p>
+<p class="v2-ap-where">쓰는 곳: 문항 13</p>
 
 <div class="v2-ap-block">
 <p class="v2-ap-head"><span class="v2-ap-tier v2-ap-tier--1">1단 흐름</span></p>
@@ -315,7 +315,7 @@ history = model.fit(X_train_scaled, y_train,
 
 <section class="v2-ap v2-wide" data-ap-unit="ap-curve" aria-labelledby="ap-curve">
 <h2 id="ap-curve">G. 학습 곡선</h2>
-<p class="v2-ap-where">쓰는 곳: 문항 13</p>
+<p class="v2-ap-where">쓰는 곳: 문항 14</p>
 
 <div class="v2-ap-block">
 <p class="v2-ap-head"><span class="v2-ap-tier v2-ap-tier--1">1단 흐름</span></p>
@@ -356,7 +356,7 @@ plt.show()                                                # ⑤ 출력
 
 <section class="v2-ap v2-wide" data-ap-unit="ap-eval" aria-labelledby="ap-eval">
 <h2 id="ap-eval">H. 평가와 예측값 변환</h2>
-<p class="v2-ap-where">쓰는 곳: 문항 14 앞부분</p>
+<p class="v2-ap-where">쓰는 곳: 문항 12</p>
 
 <div class="v2-ap-block">
 <p class="v2-ap-head"><span class="v2-ap-tier v2-ap-tier--1">1단 흐름</span></p>
@@ -396,7 +396,7 @@ print(confusion_matrix(y_test, y_pred))
 
 <section class="v2-ap v2-wide" data-ap-unit="ap-new" aria-labelledby="ap-new">
 <h2 id="ap-new">I. 새 입력 한 건 예측</h2>
-<p class="v2-ap-where">쓰는 곳: 문항 14 뒷부분</p>
+<p class="v2-ap-where">쓰는 곳: AI 모델링 영역</p>
 
 <div class="v2-ap-block">
 <p class="v2-ap-head"><span class="v2-ap-tier v2-ap-tier--1">1단 흐름</span></p>
