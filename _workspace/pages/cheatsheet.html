@@ -120,20 +120,20 @@ model.fit(..., validation_split=0.2)</code></pre>
 <table class="v2-cs-table v2-cs-table--flow">
 <thead><tr><th>문항</th><th>파트</th><th>하는 일</th><th>만들 변수명</th><th>필수 import / 핵심 호출</th></tr></thead>
 <tbody>
-<tr><th scope="row">1</th><td rowspan="7">탐색·전처리</td><td>임포트, CSV 로드, shape/info 확인</td><td><code>df</code></td><td>첫 셀 임포트 블록, <code>pd.read_csv</code>, <code>df.shape</code>, <code>df.info()</code></td></tr>
-<tr><th scope="row">2</th><td>타깃 분포·결측 확인, 시각화 ①</td><td><code>df</code></td><td><code>value_counts()</code>, <code>isnull().sum()</code>, <code>sns.countplot</code> / <code>sns.histplot</code></td></tr>
-<tr><th scope="row">3</th><td>시각화 ② (분포 비교·상관)</td><td><code>df</code></td><td><code>sns.boxplot</code>, <code>sns.heatmap(df.corr(numeric_only=True), annot=True)</code>, <code>plt.show()</code></td></tr>
-<tr><th scope="row">4</th><td>결측치 처리</td><td><code>df</code></td><td><code>df[col] = df[col].fillna(df[col].median())</code> / <code>df = df.dropna()</code></td></tr>
-<tr><th scope="row">5</th><td>이상치 제거(IQR 등), 불필요 컬럼 제거</td><td><code>df</code></td><td><code>quantile(0.25)</code>, <code>quantile(0.75)</code>, 조건 필터, <code>df.drop(columns=[...])</code></td></tr>
-<tr><th scope="row">6</th><td>범주형 인코딩</td><td><code>df</code></td><td><code>pd.get_dummies(df, columns=[...], dtype=int)</code> / <code>LabelEncoder</code></td></tr>
-<tr><th scope="row">7</th><td>X·y 분리, 학습/테스트 분리, 스케일링</td><td><code>X</code>, <code>y</code>, <code>X_train</code>, <code>X_test</code>, <code>y_train</code>, <code>y_test</code>, <code>scaler</code>, <code>X_train_scaled</code>, <code>X_test_scaled</code></td><td><code>train_test_split(X, y, test_size=0.3, random_state=42, stratify=y)</code> (<code>stratify</code>는 분류일 때만), <code>scaler.fit_transform(X_train)</code>, <code>scaler.transform(X_test)</code></td></tr>
-<tr><th scope="row">8</th><td rowspan="3">머신러닝</td><td>DecisionTree 학습·평가</td><td><code>dt_model</code>, <code>y_pred</code></td><td><code>DecisionTreeClassifier(random_state=42)</code>, <code>fit</code>, <code>predict</code>, <code>accuracy_score</code></td></tr>
-<tr><th scope="row">9</th><td>RandomForest 학습·평가</td><td><code>rf_model</code>, <code>y_pred</code></td><td><code>RandomForestClassifier(random_state=42)</code>, <code>fit</code>, <code>predict</code></td></tr>
-<tr><th scope="row">10</th><td>XGBoost 또는 LightGBM 학습·평가, 세 모델 비교</td><td><code>xgb_model</code> (또는 <code>lgbm_model</code>)</td><td><code>XGBClassifier(random_state=42)</code> / <code>LGBMClassifier</code>, 정확도 세 개 나란히 <code>print</code></td></tr>
-<tr><th scope="row">11</th><td rowspan="3">딥러닝 모델링</td><td>모델 설계 + <code>compile</code></td><td><code>model</code></td><td><code>Sequential</code> 또는 <code>Model</code>, <code>Input(shape=(n,))</code>, <code>Dense</code>, <code>Dropout</code></td></tr>
-<tr><th scope="row">12</th><td>콜백 적용 학습</td><td><code>es</code>, <code>mc</code>, <code>history</code></td><td><code>EarlyStopping</code>, <code>ModelCheckpoint('best_model.keras', ...)</code>, <code>model.fit</code></td></tr>
-<tr><th scope="row">13</th><td>학습 곡선 시각화</td><td>(<code>history</code> 사용)</td><td><code>history.history['loss']</code>, <code>['val_loss']</code>, <code>['accuracy']</code>, <code>plt.plot</code>, <code>plt.legend()</code></td></tr>
-<tr><th scope="row">14</th><td>딥러닝 추론</td><td>테스트 평가, 신규 샘플 예측</td><td><code>pred</code>, <code>y_pred</code>, <code>new_data</code>, <code>new_scaled</code>, <code>new_pred</code></td><td><code>model.evaluate(X_test_scaled, y_test)</code>, <code>model.predict</code>, 아래 4줄 공식</td></tr>
+<tr><th scope="row">1</th><td rowspan="4">데이터 분석</td><td>라이브러리 임포트</td><td>(없음)</td><td>첫 셀 임포트 블록</td></tr>
+<tr><th scope="row">2</th><td>CSV 읽기, shape/info 확인</td><td><code>df</code></td><td><code>pd.read_csv</code>, <code>df.shape</code>, <code>df.info()</code>, <code>isnull().sum()</code></td></tr>
+<tr><th scope="row">3</th><td>시각화 ① (타깃·변수 분포)</td><td><code>df</code></td><td><code>value_counts()</code>, <code>sns.countplot</code> / <code>sns.histplot</code>, <code>plt.show()</code></td></tr>
+<tr><th scope="row">4</th><td>시각화 ② (분포 비교·상관)</td><td><code>df</code></td><td><code>sns.boxplot</code>, <code>sns.heatmap(df.corr(numeric_only=True), annot=True)</code>, <code>plt.show()</code></td></tr>
+<tr><th scope="row">5</th><td rowspan="5">데이터 전처리</td><td>이상치 제거(IQR 등), 불필요 컬럼 제거</td><td><code>df</code></td><td><code>quantile(0.25)</code>, <code>quantile(0.75)</code>, 조건 필터, <code>df.drop(columns=[...])</code></td></tr>
+<tr><th scope="row">6</th><td>결측치 처리</td><td><code>df</code></td><td><code>df[col] = df[col].fillna(df[col].median())</code> / <code>df = df.dropna()</code></td></tr>
+<tr><th scope="row">7</th><td>범주형 인코딩</td><td><code>df</code></td><td><code>pd.get_dummies(df, columns=[...], dtype=int)</code> / <code>LabelEncoder</code></td></tr>
+<tr><th scope="row">8</th><td>X·y 분리, 학습/검증 데이터 분리</td><td><code>X</code>, <code>y</code>, <code>X_train</code>, <code>X_test</code>, <code>y_train</code>, <code>y_test</code></td><td><code>train_test_split(X, y, test_size=0.3, random_state=42, stratify=y)</code> (<code>stratify</code>는 분류일 때만). 공식 샘플 문항은 검증용 이름으로 <code>X_valid</code>, <code>y_valid</code>를 씁니다.</td></tr>
+<tr><th scope="row">9</th><td>스케일링</td><td><code>scaler</code>, <code>X_train_scaled</code>, <code>X_test_scaled</code></td><td><code>scaler.fit_transform(X_train)</code>, <code>scaler.transform(X_test)</code></td></tr>
+<tr><th scope="row">10</th><td rowspan="5">AI 모델링</td><td>머신러닝 모델 2종 학습 (DecisionTree, RandomForest 등)</td><td><code>dt_model</code>, <code>rf_model</code></td><td><code>DecisionTreeClassifier(random_state=42)</code>, <code>RandomForestClassifier(random_state=42)</code>, <code>fit</code></td></tr>
+<tr><th scope="row">11</th><td>변수 중요도 확인</td><td><code>importances</code></td><td><code>rf_model.feature_importances_</code>, <code>sns.barplot</code> / <code>plt.barh</code></td></tr>
+<tr><th scope="row">12</th><td>머신러닝 성능 비교</td><td><code>y_pred</code></td><td><code>predict</code>, <code>accuracy_score</code>, 정확도 나란히 <code>print</code> (XGBoost는 <code>XGBClassifier(random_state=42)</code>)</td></tr>
+<tr><th scope="row">13</th><td>딥러닝 모델 구성, <code>compile</code>, 콜백 적용 학습</td><td><code>model</code>, <code>es</code>, <code>mc</code>, <code>history</code></td><td><code>Sequential</code> 또는 <code>Model</code>, <code>Input(shape=(n,))</code>, <code>Dense</code>, <code>Dropout</code>, <code>EarlyStopping</code>, <code>ModelCheckpoint('best_model.keras', ...)</code>, <code>model.fit</code></td></tr>
+<tr><th scope="row">14</th><td>학습 곡선 시각화 (회차에 따라 성능 평가나 새 입력 예측)</td><td>(<code>history</code> 사용), <code>new_data</code>, <code>new_scaled</code>, <code>new_pred</code></td><td><code>history.history['loss']</code>, <code>['val_loss']</code>, <code>plt.plot</code>, <code>plt.legend()</code>, <code>model.evaluate(X_test_scaled, y_test)</code>, <code>model.predict</code>, 아래 4줄 공식</td></tr>
 </tbody>
 </table>
 </div>
@@ -152,7 +152,7 @@ from tensorflow.keras.models import Sequential, Model
 from tensorflow.keras.layers import Input, Dense, Dropout, BatchNormalization
 from tensorflow.keras.callbacks import EarlyStopping, ModelCheckpoint
 from tensorflow.keras.utils import to_categorical</code></pre>
-<p class="v2-cs-small">8~10번 문항에서 추가: <code>from sklearn.tree import DecisionTreeClassifier</code>, <code>from sklearn.ensemble import RandomForestClassifier</code>, <code>from xgboost import XGBClassifier</code> (회귀 문제면 <code>...Regressor</code>).</p>
+<p class="v2-cs-small">10~12번 문항에서 추가: <code>from sklearn.tree import DecisionTreeClassifier</code>, <code>from sklearn.ensemble import RandomForestClassifier</code>, <code>from xgboost import XGBClassifier</code> (회귀 문제면 <code>...Regressor</code>).</p>
 </section>
 
 <section class="v2-cs v2-wide" aria-labelledby="cs-extras">
@@ -170,7 +170,7 @@ history = model.fit(X_train_scaled, y_train,
 <p class="v2-cs-small">저장 형식은 <code>.keras</code>. 먼저 <code>epochs=20</code>으로 끝까지 한 번 완주시키고, 시간이 남으면 늘립니다.</p>
 </div>
 <div class="v2-cs-codecard">
-<p class="v2-cs-codecard__title" id="cs-newsample">신규 샘플 예측(유형 14) 4줄 공식</p>
+<p class="v2-cs-codecard__title" id="cs-newsample">신규 샘플 예측(모델 성능 평가 및 시뮬레이션) 4줄 공식</p>
 <pre class="v2-code"><code>new_df = pd.get_dummies(pd.DataFrame([new_data]))
 new_df = new_df.reindex(columns=X.columns, fill_value=0)
 new_scaled = scaler.transform(new_df)
@@ -186,13 +186,13 @@ new_pred = model.predict(new_scaled)</code></pre>
 <section class="v2-cs v2-wide" aria-labelledby="cs-time">
 <h2 id="cs-time">⑤ 90분 시간 배분</h2>
 <ol class="v2-cs-time" aria-label="90분 시간 배분 막대">
-<li class="v2-cs-time__seg" style="--cs-min: 40"><span class="v2-cs-time__min">40분</span><span class="v2-cs-time__name">탐색·전처리</span><span class="v2-cs-time__sub">1~7번</span></li>
-<li class="v2-cs-time__seg" style="--cs-min: 15"><span class="v2-cs-time__min">15분</span><span class="v2-cs-time__name">머신러닝</span><span class="v2-cs-time__sub">8~10번</span></li>
-<li class="v2-cs-time__seg" style="--cs-min: 18"><span class="v2-cs-time__min">18분</span><span class="v2-cs-time__name">DL 모델링</span><span class="v2-cs-time__sub">11~13번</span></li>
+<li class="v2-cs-time__seg" style="--cs-min: 40"><span class="v2-cs-time__min">40분</span><span class="v2-cs-time__name">탐색·전처리</span><span class="v2-cs-time__sub">1~9번</span></li>
+<li class="v2-cs-time__seg" style="--cs-min: 15"><span class="v2-cs-time__min">15분</span><span class="v2-cs-time__name">머신러닝</span><span class="v2-cs-time__sub">10~12번</span></li>
+<li class="v2-cs-time__seg" style="--cs-min: 18"><span class="v2-cs-time__min">18분</span><span class="v2-cs-time__name">DL 모델링</span><span class="v2-cs-time__sub">13번</span></li>
 <li class="v2-cs-time__seg" style="--cs-min: 7"><span class="v2-cs-time__min">7분</span><span class="v2-cs-time__name">DL 추론</span><span class="v2-cs-time__sub">14번</span></li>
 <li class="v2-cs-time__seg v2-cs-time__seg--review" style="--cs-min: 10"><span class="v2-cs-time__min">10분</span><span class="v2-cs-time__name">검토</span><span class="v2-cs-time__sub">새 코드 금지</span></li>
 </ol>
-<p class="v2-cs-small">막히면 최소 형태로라도 다음 문항으로 넘어가십시오. 뒤 문항의 배점이 더 큽니다. 문항 수와 배점은 시험 회차에 따라 바뀔 수 있으니 반드시 KT AICE 공식 공지로 최신 정보를 확인하십시오.</p>
+<p class="v2-cs-small">새 입력 예측(공식 출제 범위의 ‘모델 성능 평가 및 시뮬레이션’)은 AI 모델링 영역에서 나올 수 있습니다. 배점은 공식 홈페이지 안내(30·30·40점)와 샘플 문항(20·30·50점)이 다르므로 공식 공지를 확인하십시오. 막히면 최소 형태로라도 다음 문항으로 넘어가십시오. 뒤 문항의 배점이 더 큽니다. 문항 수와 배점은 시험 회차에 따라 바뀔 수 있으니 반드시 KT AICE 공식 공지로 최신 정보를 확인하십시오.</p>
 </section>
 
 <section class="v2-cs v2-wide" aria-labelledby="cs-check">

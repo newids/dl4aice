@@ -49,7 +49,7 @@ UNITS = [
     {
         "id": "ap-import",
         "title": "A. 첫 셀 임포트",
-        "where": "문항 1",
+        "where": "문항 1~2",
         "flow": ["텐서플로", "넘파이·판다스", "그래프 둘", "사이킷런 넷", "케라스 셋"],
         "chant": "텐 → 넘·판 → 맷·시 → 분리·스케일·모델·지표 → 모델·층·콜백",
         "code": """import tensorflow as tf
@@ -79,7 +79,7 @@ from tensorflow.keras.callbacks import EarlyStopping, ModelCheckpoint""",
     {
         "id": "ap-prep",
         "title": "B. 결측치 · 이상치 · 인코딩",
-        "where": "문항 4~6",
+        "where": "문항 5~7",
         "flow": ["결측치 채우기", "IQR 경계 구하기", "범위 안의 행만 남기기", "인덱스 다시 매기기", "원-핫 인코딩"],
         "chant": "결 → 이 → 인 (채우고, 걸러 내고, 숫자로 바꾼다)",
         "code": """# ① 결측치: 그 컬럼의 중앙값으로 채우고 다시 대입
@@ -110,7 +110,7 @@ df = pd.get_dummies(df, columns=['contract'], dtype=int)""",
     {
         "id": "ap-split",
         "title": "C. 분리와 스케일링",
-        "where": "문항 7",
+        "where": "문항 8~9",
         "flow": ["X·y 나누기", "학습·평가 분리", "스케일러 만들기", "학습 데이터에 fit_transform", "평가 데이터에 transform"],
         "chant": "나누고 → 쪼개고 → 만들고 → 맞추고 → 변환하고",
         "code": """# ① 특성과 타깃
@@ -140,7 +140,7 @@ X_test_scaled = scaler.transform(X_test)""",
     {
         "id": "ap-ml",
         "title": "D. 머신러닝 모델 학습과 평가",
-        "where": "문항 8~10",
+        "where": "문항 10",
         "flow": ["모델 만들기", "fit", "predict", "지표 출력"],
         "chant": "만들고 → 학습 → 예측 → 점수",
         "code": """rf_model = RandomForestClassifier(n_estimators=100, random_state=42)   # ① 만들기
@@ -162,7 +162,7 @@ print(accuracy_score(y_test, rf_pred))                                 # ④ 점
     {
         "id": "ap-model",
         "title": "E. 딥러닝 모델 구성",
-        "where": "문항 11",
+        "where": "문항 13",
         "flow": ["입력", "은닉층", "Dropout", "은닉층", "출력층"],
         "chant": "입 → 은 → 드 → 은 → 출",
         "code": """# Sequential 방식: 빈 모델에 층을 순서대로 add
@@ -180,6 +180,7 @@ x = Dense(32, activation='relu')(x)                  # ④
 outputs = Dense(1, activation='sigmoid')(x)          # ⑤ 출력층
 model = Model(inputs=inputs, outputs=outputs)        # ⑥ 처음과 끝을 묶음""",
         "values": [
+            ("리스트 표기", "<code>model = Sequential([Input(shape=(n,)), Dense(64, activation='relu'), Dense(1, activation='sigmoid')])</code> — <code>add</code>로 쌓은 것과 같은 모델. 층은 <code>[ ]</code> 안에 쉼표로 나열"),
             ("출력층 — 이진분류", "<code>Dense(1, activation='sigmoid')</code>"),
             ("출력층 — 다중분류", "<code>Dense(클래스 수, activation='softmax')</code>"),
             ("출력층 — 회귀", "<code>Dense(1)</code> — 활성화 함수 없음"),
@@ -194,7 +195,7 @@ model = Model(inputs=inputs, outputs=outputs)        # ⑥ 처음과 끝을 묶�
     {
         "id": "ap-fit",
         "title": "F. 컴파일 · 콜백 · 학습",
-        "where": "문항 11~12",
+        "where": "문항 13",
         "flow": ["compile", "EarlyStopping", "ModelCheckpoint", "fit"],
         "chant": "컴 → 얼 → 체 → 핏 / compile 안은 옵·로·메(optimizer, loss, metrics)",
         "code": """# ① 컴파일: optimizer, loss, metrics
@@ -226,7 +227,7 @@ history = model.fit(X_train_scaled, y_train,
     {
         "id": "ap-curve",
         "title": "G. 학습 곡선",
-        "where": "문항 13",
+        "where": "문항 14",
         "flow": ["loss 선", "val_loss 선", "축 이름", "범례", "show"],
         "chant": "선 둘 → 축 → 범례 → 보여 주기",
         "code": """plt.plot(history.history['loss'], label='loss')           # ① 학습 손실
@@ -249,7 +250,7 @@ plt.show()                                                # ⑤ 출력""",
     {
         "id": "ap-eval",
         "title": "H. 평가와 예측값 변환",
-        "where": "문항 14 앞부분",
+        "where": "문항 12",
         "flow": ["evaluate", "predict", "클래스로 변환", "지표 출력"],
         "chant": "평가 → 예측 → 변환 → 보고",
         "code": """loss, acc = model.evaluate(X_test_scaled, y_test)      # ① 손실과 지표
@@ -272,7 +273,7 @@ print(confusion_matrix(y_test, y_pred))""",
     {
         "id": "ap-new",
         "title": "I. 새 입력 한 건 예측",
-        "where": "문항 14 뒷부분",
+        "where": "AI 모델링 영역",
         "flow": ["표로 만들기", "같은 인코딩", "컬럼 맞추기", "같은 스케일러로 변환", "예측"],
         "chant": "표 → 인 → 맞 → 변 → 예",
         "code": """new_data = {'age': 35, 'monthly_fee': 70.0, 'contract': 'month'}

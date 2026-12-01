@@ -647,8 +647,8 @@ X_test_scaled = scaler.transform(X_test)         # 변환만
 <li>불균형 데이터에서는 정확도만 보지 않고 클래스별 precision과 recall을 함께 봅니다.</li>
 <li>자세한 계산과 해석은 7회차(Ch07)에서 다룹니다.</li>
 </ul></div></section>
-<section class="slide" data-title="10번에서 11번으로: 데이터 인계 문제 (4분)" aria-label="14 / 25"><div class="slide__inner"><h2>10번에서 11번으로: 데이터 인계 문제 (4분)</h2>
-<p>sklearn은 입력 형식을 덜 엄격하게 검사해서, 10번까지 통과한 데이터가 Keras에서는 오류를 낼 수 있습니다.</p>
+<section class="slide" data-title="12번에서 13번으로: 데이터 인계 문제 (4분)" aria-label="14 / 25"><div class="slide__inner"><h2>12번에서 13번으로: 데이터 인계 문제 (4분)</h2>
+<p>sklearn은 입력 형식을 덜 엄격하게 검사해서, 머신러닝 문항(10~12번)까지 통과한 데이터가 Keras에서는 오류를 낼 수 있습니다.</p>
 <table>
 <thead>
 <tr>
@@ -684,7 +684,7 @@ print(y_train.nunique(), sorted(y_train.unique().tolist()))
 </code></pre>
 <ul>
 <li>5번의 클래스 수가 2이면 <code>Dense(1, 'sigmoid')</code>, 3 이상이면 <code>Dense(K, 'softmax')</code>, 연속값이면 <code>Dense(1)</code>입니다.</li>
-<li>11번 첫 셀은 모델 구성이 아니라 이 점검 셀로 시작합니다.</li>
+<li>13번 첫 셀은 모델 구성이 아니라 이 점검 셀로 시작합니다.</li>
 </ul></div></section>
 <section class="slide" data-title="자주 틀리는 지점 (2분)" aria-label="16 / 25"><div class="slide__inner"><h2>자주 틀리는 지점 (2분)</h2>
 <ul>
@@ -756,7 +756,7 @@ X_train, X_test, y_train, y_test = train_test_split(
 <ol>
 <li>결측이 매우 많은 컬럼을 버릴 것인가 채울 것인가? 교재는 "압도적으로 많으면 버린다"고만 하는데, 자기 기준은 어디입니까?</li>
 <li>지시가 없을 때 이상치를 삭제하겠습니까, 경계값으로 대체하겠습니까? 뒤 문항에 미치는 영향은 무엇입니까?</li>
-<li>10번과 11번 사이의 5줄 점검 셀을 90분 안에서 어디에 놓고 얼마나 할애하겠습니까?</li>
+<li>12번과 13번 사이의 5줄 점검 셀을 90분 안에서 어디에 놓고 얼마나 할애하겠습니까?</li>
 </ol></div></section>
 <section class="slide" data-title="예상 질문과 답 (1)" aria-label="24 / 25"><div class="slide__inner"><h2>예상 질문과 답 (1)</h2>
 <p><strong>Q1.</strong> 평균과 중앙값 중 어느 것으로 채웁니까?
@@ -803,7 +803,7 @@ X_train, X_test, y_train, y_test = train_test_split(
 <li><button class="ov__item" type="button"><span class="ov__no">11</span><span>순서 규칙의 이유 (이어서)</span></button></li>
 <li><button class="ov__item" type="button"><span class="ov__no">12</span><span>머신러닝 3줄 패턴과 딥러닝 4단계 (2분)</span></button></li>
 <li><button class="ov__item" type="button"><span class="ov__no">13</span><span>평가지표의 종류와 함수 (1분)</span></button></li>
-<li><button class="ov__item" type="button"><span class="ov__no">14</span><span>10번에서 11번으로: 데이터 인계 문제 (4분)</span></button></li>
+<li><button class="ov__item" type="button"><span class="ov__no">14</span><span>12번에서 13번으로: 데이터 인계 문제 (4분)</span></button></li>
 <li><button class="ov__item" type="button"><span class="ov__no">15</span><span>모델 구성 전 5줄 점검 셀 (이어서)</span></button></li>
 <li><button class="ov__item" type="button"><span class="ov__no">16</span><span>자주 틀리는 지점 (2분)</span></button></li>
 <li><button class="ov__item" type="button"><span class="ov__no">17</span><span>함께 풀기 1 — 데이터 준비 순서 (3분)</span></button></li>

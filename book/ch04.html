@@ -177,14 +177,55 @@ model.add(Dense(1, activation='sigmoid'))    # 출력층
 print(len(model.layers))
 </code></pre>
 <p>출력은 <code>3</code>입니다. <code>Input</code>은 실제 연산을 하는 층이 아니라 입력 형태 선언이므로 층 목록에 세지 않습니다. <code>Dense</code> 세 개만 층으로 잡힙니다.</p>
-<p>리스트로 한 번에 넘기는 표기도 같은 결과를 냅니다. 취향에 따라 쓰되, 시험장에서는 한 줄씩 추가하는 <code>add()</code> 방식이 중간에 층을 넣고 빼기 편합니다.</p>
+<h3 id="리스트로-한-번에-쓰는-표기">리스트로 한 번에 쓰는 표기</h3>
+<p><code>Sequential</code>에 층을 <strong>리스트(<code>[ ]</code>)로 묶어 한 번에 넘기는</strong> 표기도 있습니다. 위의 <code>add()</code> 네 줄과 같은 모델을 만듭니다.</p>
 <pre><code class="language-python">model = Sequential([
     Input(shape=(n_features,)),
     Dense(64, activation='relu'),
     Dense(32, activation='relu'),
     Dense(1, activation='sigmoid'),
 ])
+
+print(len(model.layers), model.count_params())
 </code></pre>
+<p>출력은 <code>3 2689</code>이고, <code>add()</code>로 만든 모델도 같은 값이 나옵니다. 리스트 안에서 <strong>앞에 쓴 층이 먼저 계산되는 층</strong>입니다. 층과 층 사이에는 쉼표를 씁니다.</p>
+<p>층이 적으면 이 표기를 <strong>한 줄로</strong> 쓰기도 합니다. 이 교재의 확인 문제와 모의고사, 공식 샘플 문항에도 이렇게 쓴 코드가 나오므로 읽을 수 있어야 합니다.</p>
+<pre><code class="language-python">model_a = Sequential([Input(shape=(6,)), Dense(16, activation='relu'), Dense(1, activation='sigmoid')])
+model_a.compile(optimizer='adam', loss='binary_crossentropy', metrics=['accuracy'])
+</code></pre>
+<p>한 줄로 쓴 코드는 쉼표를 기준으로 끊어 읽습니다.</p>
+<div class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>순서</th>
+<th>리스트의 항목</th>
+<th>뜻</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><code>Input(shape=(6,))</code></td>
+<td>입력 특성 6개</td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>Dense(16, activation='relu')</code></td>
+<td>은닉층, 노드 16개</td>
+</tr>
+<tr>
+<td>3</td>
+<td><code>Dense(1, activation='sigmoid')</code></td>
+<td>출력층, 노드 1개(이진분류)</td>
+</tr>
+</tbody>
+</table></div>
+<p>모델을 담는 변수 이름은 <code>model</code>이 아니어도 됩니다. 위 코드는 모델을 <code>model_a</code>에 담았으므로 <code>compile</code>도 <code>model_a.compile(...)</code>로 부릅니다. 문제가 변수 이름을 정해 주면 그 이름을 그대로 씁니다.</p>
+<p>두 표기 중 어느 것을 써도 채점 결과는 같습니다. 직접 작성할 때는 한 줄씩 추가하는 <code>add()</code> 방식이 중간에 층을 넣고 빼기 편하고, 리스트 표기는 모델 전체를 한눈에 보기 좋습니다.</p>
+<blockquote class="callout callout--warn">
+<p>⚠️ <strong>시험 포인트</strong><br />
+리스트 표기에서 대괄호를 빼고 <code>Sequential(Input(shape=(6,)), Dense(16, activation='relu'), Dense(1, activation='sigmoid'))</code>처럼 쓰면 <code>ValueError</code>가 납니다. 층은 반드시 <code>[ ]</code> 안에 넣습니다. 층 사이의 쉼표를 빠뜨리면 <code>SyntaxError</code>가 납니다.</p>
+</blockquote>
 <p>은닉층을 몇 개 쌓아야 할지 고민된다면, 실기 기준으로는 <strong>은닉층 2개, 노드 수는 앞 층이 크고 뒤 층이 작아지는 형태</strong>(64 → 32)를 기본값으로 삼으십시오. Ch03의 <code>ch03_width-depth</code>에서 봤듯 층과 노드를 무작정 늘리면 표현력은 커지지만 과적합 위험도 함께 커집니다.</p>
 <blockquote class="callout callout--warn">
 <p>⚠️ <strong>시험 포인트</strong><br />
@@ -722,6 +763,10 @@ Non-trainable params: 128
 <tr>
 <td>입력</td>
 <td><code>model.add(Input(shape=(n_features,)))</code>, <code>n_features = X_train_scaled.shape[1]</code>, 샘플 수는 넣지 않음</td>
+</tr>
+<tr>
+<td>모델 표기</td>
+<td><code>model = Sequential()</code> 뒤에 <code>model.add(...)</code>로 한 줄씩, 또는 <code>Sequential([Input(...), Dense(...), ...])</code>처럼 리스트로 한 번에. 두 표기는 같은 모델</td>
 </tr>
 <tr>
 <td>은닉층</td>

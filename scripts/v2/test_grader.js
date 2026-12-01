@@ -163,7 +163,7 @@ function testFile(file) {
     const ownParts = Array.isArray(exam.parts) ? exam.parts : null;
     const partOf = (no) => {
       if (ownParts) { const hit = ownParts.find((p) => (p.questions || []).includes(no)); return hit ? hit.id : "(parts 에 없음)"; }
-      return no <= 7 ? "preprocess" : no <= 10 ? "ml" : no <= 13 ? "dl_model" : "dl_infer";
+      return no <= 4 ? "analysis" : no <= 9 ? "preprocess" : "modeling";
     };
     qs.forEach((q) => {
       if (q.part !== partOf(q.no)) { failures++; console.log(`  FAIL ${exam.id}-q${q.no}: part "${q.part}" (기대 ${partOf(q.no)})`); }
