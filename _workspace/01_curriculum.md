@@ -300,7 +300,7 @@ history = model.fit(X_train_scaled, y_train, epochs=100, batch_size=32,
 | id | 캡션 | 구도 지시 | 유형 |
 |----|------|-----------|------|
 | `ch07_evaluate-predict` | evaluate와 predict의 반환값 차이 | 중앙 학습된 모델 박스 + `X_test_scaled` 입력에서 좌우 2갈래. 왼쪽: `evaluate` → `[0.31, 0.88]` 리스트와 "loss, metrics 값". 오른쪽: `predict` → shape (N,1) 확률 배열 예시 표와 "샘플별 확률" | 비교도 |
-| `ch07_prob-to-class` | 확률 예측값을 클래스로 바꾸는 방법 | 상하 2행. 위(이진): `0.83` → 임계값 0.5 기준 박스 → `1`, 코드 `(pred > 0.5).astype(int)`. 아래(다중): `[0.1, 0.7, 0.2]` 막대 3개 → argmax 화살표 → `1`, 코드 `np.argmax(pred, axis=1)` | 파이프라인 |
+| `ch07_prob-to-class` | 확률 예측값을 클래스로 바꾸는 방법 | 상하 2행. 위(이진): 샘플 2개. `0.83` → "0.83 > 0.5 는 참" → `1`, `0.12` → "0.12 > 0.5 는 거짓" → `0`, 코드 `(pred > 0.5).astype(int)`. 아래(다중): 샘플 3개를 0번·1번·2번 칸으로. `[0.6, 0.3, 0.1]` → `0`, `[0.1, 0.7, 0.2]` → `1`, `[0.2, 0.2, 0.6]` → `2`, 가장 큰 칸 강조, 코드 `np.argmax(pred, axis=1)` | 파이프라인 |
 | `ch07_confusion-matrix` | 혼동 행렬의 네 칸 읽는 법 | 2x2 격자(행=실제, 열=예측). 각 칸에 TP/FP/FN/TN 라벨과 한 줄 의미. 정밀도는 예측 열 방향 화살표(primary), 재현율은 실제 행 방향 화살표(accent)로 계산 방향 표시 | 구조도 |
 | `ch07_precision-recall` | 정밀도와 재현율이 중요해지는 상황 | 좌우 2패널 상황도. 왼쪽: 스팸 필터 — 정상 메일을 스팸으로 잘못 분류한 아이콘 danger, "정밀도 중요". 오른쪽: 질병 검진 — 환자를 정상으로 놓친 아이콘 danger, "재현율 중요" | 비교도 |
 | `ch07_report-read` | classification_report 읽는 순서 | `classification_report` 실제 출력 형태를 표로 재현. 읽는 순서를 번호 뱃지 1~3으로 표시(① 클래스별 precision/recall/f1 → ② support로 클래스 불균형 확인 → ③ macro avg와 weighted avg 차이). 불균형 시 accuracy만 보면 안 된다는 accent 주석 | 구조도 |

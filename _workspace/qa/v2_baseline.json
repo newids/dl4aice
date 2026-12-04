@@ -416,8 +416,8 @@
         {
           "id": "fig-ch07_prob-to-class",
           "caption": "그림 7-2확률 예측값을 클래스로 바꾸는 방법",
-          "svg_sha256": "d7f3348c760e5f75b574c1bfd0486f409def29562a959d04b3cd3f042b9a2fa6",
-          "svg_bytes": 5486
+          "svg_sha256": "a7338d803797315bbdabf2c41633590b2da0b559e1bd47d43da4e867d346ed8f",
+          "svg_bytes": 9111
         },
         {
           "id": "fig-ch07_confusion-matrix",
