@@ -13,13 +13,13 @@
 <header class="masthead"><a class="masthead__title" href="index.html">AICE Associate 딥러닝 실전 교본</a><a class="masthead__toc" href="index.html">목차</a></header>
 <main class="page">
 <div class="opener"><p class="opener__eyebrow">Part IV. 평가와 실전 · Chapter 7</p></div>
-<nav class="section-nav" aria-label="이 페이지의 구성"><p class="section-nav__title">이 페이지의 구성</p><ol><li><a href="#7-1-evaluate와-predict-돌려주는-것이-다릅니다">7.1 evaluate와 predict — 돌려주는 것이 다릅니다</a></li><li><a href="#7-2-확률을-클래스로-임계값과-argmax">7.2 확률을 클래스로 — 임계값과 argmax</a></li><li><a href="#7-3-혼동-행렬-어디에서-틀렸는지를-봅니다">7.3 혼동 행렬 — 어디에서 틀렸는지를 봅니다</a></li><li><a href="#7-4-정밀도와-재현율-어떤-오류를-더-줄여야-하는가">7.4 정밀도와 재현율 — 어떤 오류를 더 줄여야 하는가</a></li><li><a href="#7-5-classification-report-읽는-순서가-있습니다">7.5 classification_report — 읽는 순서가 있습니다</a></li><li><a href="#7-6-회귀-지표-mse-mae-r2">7.6 회귀 지표 — mse, mae, r2</a></li><li><a href="#7-7-학습-곡선으로-평가-결과를-뒷받침합니다">7.7 학습 곡선으로 평가 결과를 뒷받침합니다</a></li><li><a href="#시험장-표준-코드">시험장 표준 코드</a></li><li><a href="#핵심-요약">핵심 요약</a></li><li><a href="#drills-ch07">실습 셀 — 코드 빈칸 채우기</a></li><li><a href="#ch07-확인-문제-평가와-예측">Ch07 확인 문제 — 평가와 예측</a></li></ol></nav>
+<nav class="section-nav" aria-label="이 페이지의 구성"><p class="section-nav__title">이 페이지의 구성</p><ol><li><a href="#7-1-evaluate와-predict-돌려주는-것이-다릅니다">7.1 evaluate와 predict — 돌려주는 것이 다릅니다</a></li><li><a href="#7-2-확률을-클래스로-임계값과-argmax">7.2 확률을 클래스로 — 임계값과 argmax</a></li><li><a href="#7-3-혼동-행렬-어디에서-틀렸는지를-봅니다">7.3 혼동 행렬 — 어디에서 틀렸는지를 봅니다</a></li><li><a href="#7-4-정밀도와-재현율-어떤-오류를-더-줄여야-하는가">7.4 정밀도와 재현율 — 어떤 오류를 더 줄여야 하는가</a></li><li><a href="#7-5-classification-report-읽는-순서가-있습니다">7.5 classification_report — 읽는 순서가 있습니다</a></li><li><a href="#7-6-회귀-지표-mse-mae-r2">7.6 회귀 지표 — mse, mae, r2</a></li><li><a href="#7-7-학습-곡선으로-평가-결과를-뒷받침합니다">7.7 학습 곡선으로 평가 결과를 뒷받침합니다</a></li><li><a href="#7-8-새-입력-한-건-예측하기">7.8 새 입력 한 건 예측하기</a></li><li><a href="#시험장-표준-코드">시험장 표준 코드</a></li><li><a href="#핵심-요약">핵심 요약</a></li><li><a href="#drills-ch07">실습 셀 — 코드 빈칸 채우기</a></li><li><a href="#ch07-확인-문제-평가와-예측">Ch07 확인 문제 — 평가와 예측</a></li></ol></nav>
 <article class="page-body">
 <h1>평가와 예측</h1>
-<aside class="objectives" aria-label="학습 목표"><h2 class="objectives__title">학습 목표</h2><ul><li>evaluate와 predict의 반환값 차이를 알고 목적에 맞게 쓸 수 있다</li><li>확률 예측값을 임계값·argmax로 클래스 라벨로 변환할 수 있다</li><li>혼동 행렬과 classification_report, 회귀 지표를 해석할 수 있다</li></ul></aside>
+<aside class="objectives" aria-label="학습 목표"><h2 class="objectives__title">학습 목표</h2><ul><li>evaluate와 predict의 반환값 차이를 알고 목적에 맞게 쓸 수 있다</li><li>확률 예측값을 임계값·argmax로 클래스 라벨로 변환할 수 있다</li><li>혼동 행렬과 classification_report, 회귀 지표를 해석할 수 있다</li><li>새 입력 한 건을 학습 때와 같은 전처리를 거쳐 예측할 수 있다</li></ul></aside>
 <blockquote class="callout callout--note">
 <p><strong>이 챕터에서 배우는 것</strong><br />
-학습이 끝난 모델의 성능을 확인하는 단계입니다. <code>evaluate</code>로 점수를 확인하고, <code>predict</code>로 얻은 확률을 클래스로 바꾼 뒤, 혼동 행렬과 <code>classification_report</code>로 어디에서 틀렸는지까지 읽습니다.<br />
+학습이 끝난 모델의 성능을 확인하는 단계입니다. <code>evaluate</code>로 점수를 확인하고, <code>predict</code>로 얻은 확률을 클래스로 바꾼 뒤, 혼동 행렬과 <code>classification_report</code>로 어디에서 틀렸는지까지 읽습니다. 마지막으로 정답이 없는 새 입력 한 건을 예측하는 순서를 다룹니다.<br />
 시험 연관성: 실기의 마지막 문항은 거의 언제나 "test 데이터로 성능을 출력하시오"입니다. Ch02에서 <strong>어떤 지표를 고를지</strong> 기준을 봤다면, 이 챕터에서는 그 지표를 <strong>실제로 계산하고 해석하는 방법</strong>을 정리합니다.</p>
 </blockquote>
 <p><strong>더 알아보기</strong> — 혼동 행렬, 정밀도·재현율, F1, r2의 정의와 손계산은 선행 과정 교재 ml4aice의 <a href="https://newids.github.io/ml4aice/ch10.html">Ch10 평가지표의 정의와 해석</a>에서 설명합니다.</p>
@@ -925,6 +925,172 @@ Keras의 <code>fit</code>은 <strong>가중치를 초기화하지 않습니다.<
 </blockquote>
 <p><code>print(history.history.keys())</code>로 먼저 키 이름을 확인하는 습관이 중요합니다. 회귀 모델을 <code>metrics=['mae']</code>로 컴파일했다면 키는 <code>accuracy</code>가 아니라 <code>mae</code>, <code>val_mae</code>이므로 <code>plot_history(history, metric='mae')</code>로 호출해야 합니다. 키 이름을 확인하지 않고 <code>h['accuracy']</code>를 직접 쓰면 <code>KeyError</code>가 납니다.</p>
 <hr />
+<h2 id="7-8-새-입력-한-건-예측하기">7.8 새 입력 한 건 예측하기</h2>
+<p>평가는 정답이 있는 test 데이터로 합니다. 이와 달리 "아래 고객 한 명이 해지할지 예측하시오"처럼 <strong>정답이 없는 새 입력 한 건</strong>을 주고 예측값을 출력하게 하는 문항이 있습니다. 공식 출제 범위의 '모델 성능 평가 및 시뮬레이션'에 해당하며, 마지막 문항에서 회차에 따라 나올 수 있습니다.</p>
+<p>모델은 학습할 때 본 것과 <strong>같은 열, 같은 순서, 같은 스케일</strong>의 숫자만 받을 수 있습니다. 그래서 새 입력도 학습 데이터가 거친 전처리를 같은 순서로 거쳐야 합니다. 순서는 다섯 단계입니다.</p>
+<div class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>단계</th>
+<th>하는 일</th>
+<th>코드</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>한 행짜리 표로 만든다</td>
+<td><code>pd.DataFrame([new_data])</code></td>
+</tr>
+<tr>
+<td>2</td>
+<td>학습 때와 같은 방법으로 인코딩한다</td>
+<td><code>pd.get_dummies(new_df, columns=[...], dtype=int)</code></td>
+</tr>
+<tr>
+<td>3</td>
+<td>열을 학습 때의 열과 맞춘다</td>
+<td><code>new_df.reindex(columns=X.columns, fill_value=0)</code></td>
+</tr>
+<tr>
+<td>4</td>
+<td>학습 때 맞춘 스케일러로 변환한다</td>
+<td><code>scaler.transform(new_df)</code></td>
+</tr>
+<tr>
+<td>5</td>
+<td>예측한다</td>
+<td><code>model.predict(new_scaled)</code></td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>먼저 학습까지 마친 상태를 만듭니다.</strong> 나이, 월 요금, 계약 형태로 해지 여부(0/1)를 맞히는 작은 예제입니다.</p>
+<pre><code class="language-python">import numpy as np
+import pandas as pd
+from sklearn.model_selection import train_test_split
+from sklearn.preprocessing import StandardScaler
+from tensorflow.keras.models import Sequential
+from tensorflow.keras.layers import Input, Dense
+
+# 예제 데이터: 나이, 월 요금, 계약 형태로 해지 여부(0/1)를 맞히는 문제
+rng = np.random.default_rng(42)
+n = 300
+df = pd.DataFrame({
+    'age': rng.integers(20, 70, n),
+    'monthly_fee': rng.uniform(20, 110, n).round(1),
+    'contract': rng.choice(['month', 'year', 'two_year'], n),
+})
+score = 0.04 * (df['monthly_fee'] - 65) + 1.5 * (df['contract'] == 'month') - 0.8
+df['churn'] = (score + rng.normal(0, 1, n) &gt; 0).astype(int)
+
+# 학습 때의 전처리: 인코딩 → 분리 → 스케일링
+X = pd.get_dummies(df.drop(columns='churn'), columns=['contract'], dtype=int)
+y = df['churn']
+print(list(X.columns))
+
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.2, random_state=42, stratify=y)
+scaler = StandardScaler()
+X_train_scaled = scaler.fit_transform(X_train)
+X_test_scaled = scaler.transform(X_test)
+
+model = Sequential()
+model.add(Input(shape=(X_train_scaled.shape[1],)))
+model.add(Dense(16, activation='relu'))
+model.add(Dense(1, activation='sigmoid'))
+model.compile(optimizer='adam', loss='binary_crossentropy', metrics=['accuracy'])
+model.fit(X_train_scaled, y_train, epochs=30, batch_size=32, verbose=0)
+</code></pre>
+<p>실행 결과:</p>
+<pre><code>['age', 'monthly_fee', 'contract_month', 'contract_two_year', 'contract_year']
+</code></pre>
+<p><code>contract</code> 열 하나가 인코딩을 거쳐 세 열이 되었으므로, 모델이 받는 입력은 <strong>5개 열</strong>입니다. 뒤에서 쓸 것은 이 <code>X</code>(학습 특성 표), <code>scaler</code>, <code>model</code> 세 가지입니다.</p>
+<p><strong>이제 새 입력 한 건을 다섯 단계로 예측합니다.</strong></p>
+<pre><code class="language-python">new_data = {'age': 35, 'monthly_fee': 70.0, 'contract': 'month'}
+
+new_df = pd.DataFrame([new_data])                                 # 1) 한 행짜리 표
+print(new_df.shape)
+
+new_df = pd.get_dummies(new_df, columns=['contract'], dtype=int)  # 2) 같은 인코딩
+print(list(new_df.columns))
+
+new_df = new_df.reindex(columns=X.columns, fill_value=0)          # 3) 열을 학습 때와 맞춤
+print(new_df.to_string(index=False))
+
+new_scaled = scaler.transform(new_df)                             # 4) 학습 때의 스케일러
+print(new_scaled.shape)
+
+new_pred = model.predict(new_scaled, verbose=0)                   # 5) 예측
+print(new_pred.shape)
+print('해지 확률:', round(float(new_pred[0][0]), 3))
+print('예측 라벨:', int(new_pred[0][0] &gt; 0.5))
+</code></pre>
+<p>실행 결과:</p>
+<pre><code>(1, 3)
+['age', 'monthly_fee', 'contract_month']
+ age  monthly_fee  contract_month  contract_two_year  contract_year
+  35         70.0               1                  0              0
+(1, 5)
+(1, 1)
+해지 확률: 0.585
+예측 라벨: 1
+</code></pre>
+<p>마지막 두 줄의 확률은 학습할 때마다 조금씩 달라집니다(여러 번 실행했을 때 0.58~0.65). 그 위의 출력은 언제 실행해도 같습니다.</p>
+<p>각 단계에서 눈여겨볼 점입니다.</p>
+<ul>
+<li><strong>1단계.</strong> 딕셔너리를 대괄호로 한 번 감싸 <code>[new_data]</code>로 넘깁니다. 딕셔너리 하나가 표의 한 행이 됩니다. 대괄호를 빼고 <code>pd.DataFrame(new_data)</code>로 쓰면 <code>ValueError: If using all scalar values, you must pass an index</code>가 납니다.</li>
+<li><strong>2단계 뒤의 열은 3개뿐입니다.</strong> 새 입력에는 <code>contract</code> 값이 <code>'month'</code> 하나뿐이라 <code>get_dummies</code>가 <code>contract_month</code> 열만 만듭니다. 학습 때 있던 <code>contract_two_year</code>, <code>contract_year</code> 열이 없습니다.</li>
+<li><strong>3단계가 그 차이를 메웁니다.</strong> <code>reindex(columns=X.columns, fill_value=0)</code>은 열을 <code>X.columns</code>와 같은 이름, 같은 순서로 다시 놓고, 새 입력에 없는 열은 0으로 채웁니다. "이 고객은 2년 계약도 1년 계약도 아니다"라는 뜻이므로 0이 맞는 값입니다.</li>
+<li><strong>4단계는 <code>transform</code>만 씁니다.</strong> <code>scaler</code>에는 학습 데이터의 평균과 표준편차가 들어 있습니다. 새 입력도 그 값으로 변환해야 학습 때와 같은 기준의 숫자가 됩니다.</li>
+<li><strong>5단계의 결과는 <code>(1, 1)</code> 배열입니다.</strong> 한 건이어도 <code>predict</code>는 2차원 배열을 돌려주므로 <code>new_pred[0][0]</code>으로 값을 꺼냅니다. 그 뒤의 변환은 7.2절과 같습니다.</li>
+</ul>
+<div class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>문제 유형</th>
+<th>예측 결과 읽는 법</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>이진분류</td>
+<td><code>int(new_pred[0][0] &gt; 0.5)</code></td>
+</tr>
+<tr>
+<td>다중분류</td>
+<td><code>np.argmax(new_pred, axis=1)[0]</code></td>
+</tr>
+<tr>
+<td>회귀</td>
+<td><code>new_pred[0][0]</code> 값 그대로</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>3단계나 4단계를 잘못 쓰면 이렇게 됩니다.</strong></p>
+<pre><code class="language-python"># (1) reindex 를 빼먹은 경우
+only_dummies = pd.get_dummies(pd.DataFrame([new_data]), columns=['contract'], dtype=int)
+try:
+    scaler.transform(only_dummies)
+except ValueError as e:
+    print('ValueError:', e)
+
+# (2) 새 입력에 fit_transform 을 쓴 경우
+print(StandardScaler().fit_transform(new_df))
+</code></pre>
+<p>실행 결과:</p>
+<pre><code>ValueError: The feature names should match those that were passed during fit.
+Feature names seen at fit time, yet now missing:
+- contract_two_year
+- contract_year
+
+[[0. 0. 0. 0. 0.]]
+</code></pre>
+<p>(1)은 오류 메시지가 빠진 열의 이름을 알려 주므로 바로 찾을 수 있습니다. (2)는 <strong>오류 없이 실행된다는 점</strong>이 문제입니다. 한 건만으로 평균을 구하면 그 값 자신이 평균이 되어, 변환 결과가 모두 0이 됩니다. 어떤 고객을 넣어도 모델에는 같은 입력이 들어가므로 예측값이 언제나 같아집니다.</p>
+<blockquote class="callout callout--warn">
+<p>⚠️ <strong>시험 포인트</strong><br />
+새 입력에는 <code>fit</code>이 들어간 메서드를 쓰지 않습니다. 스케일러는 <code>scaler.transform(new_df)</code>, 모델은 <code>model.predict(new_scaled)</code>입니다. 지문에 스케일러나 특성 표의 변수 이름이 주어지면 그 이름을 그대로 씁니다(예: <code>X</code> 대신 <code>X_train</code>이 주어졌다면 <code>reindex(columns=X_train.columns, fill_value=0)</code>). 이 다섯 줄을 보지 않고 쓰는 연습은 부록 A의 "새 입력 한 건 예측" 묶음에 있습니다.</p>
+</blockquote>
+<hr />
 <h2 id="시험장-표준-코드">시험장 표준 코드</h2>
 <p>전처리를 마친 데이터에서 <strong>평가·예측 전 과정</strong>을 출력까지 마무리하는 완결 코드입니다. 이진분류 기준이며, 유형이 바뀌는 지점을 주석으로 표시했습니다.</p>
 <pre><code class="language-python">import numpy as np
@@ -1048,6 +1214,10 @@ print('r2 :', r2_score(y_test, y_pred))
 <tr>
 <td>회귀 지표</td>
 <td>mse(큰 오차 민감) / mae(평균 오차 크기) / r2(1에 가까울수록 좋음, 음수 가능)</td>
+</tr>
+<tr>
+<td>새 입력 예측</td>
+<td><code>DataFrame([new_data])</code> → <code>get_dummies</code> → <code>reindex(columns=X.columns, fill_value=0)</code> → <code>scaler.transform</code> → <code>predict</code> — <code>fit</code>은 쓰지 않음</td>
 </tr>
 </tbody>
 </table></div>
