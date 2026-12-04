@@ -168,8 +168,8 @@
       "tag": null
      },
      {
-      "text": "pred = model.predict(X_test_scaled)  # 확률 또는 예측값",
-      "tag": null
+      "text": "pred = model.predict(X_test_scaled)  # (N, 1) 확률",
+      "tag": "postprocess"
      },
      {
       "text": "y_pred = (pred > 0.5).astype(int).ravel()",
@@ -298,8 +298,8 @@
       "tag": null
      },
      {
-      "text": "pred = model.predict(X_test_scaled)  # 확률 또는 예측값",
-      "tag": null
+      "text": "pred = model.predict(X_test_scaled)  # (N, 1) 확률",
+      "tag": "postprocess"
      },
      {
       "text": "y_pred = (pred > 0.5).astype(int).ravel()",
@@ -451,8 +451,8 @@
       "tag": null
      },
      {
-      "text": "pred = model.predict(X_test_scaled)  # 확률 또는 예측값",
-      "tag": null
+      "text": "pred = model.predict(X_test_scaled)  # (N, 클래스 수) 확률",
+      "tag": "postprocess"
      },
      {
       "text": "y_pred = np.argmax(pred, axis=1)",
@@ -581,8 +581,8 @@
       "tag": null
      },
      {
-      "text": "pred = model.predict(X_test_scaled)  # 확률 또는 예측값",
-      "tag": null
+      "text": "pred = model.predict(X_test_scaled)  # (N, 클래스 수) 확률",
+      "tag": "postprocess"
      },
      {
       "text": "y_pred = np.argmax(pred, axis=1)",
@@ -734,8 +734,8 @@
       "tag": null
      },
      {
-      "text": "pred = model.predict(X_test_scaled)  # 확률 또는 예측값",
-      "tag": null
+      "text": "pred = model.predict(X_test_scaled)  # (N, 클래스 수) 확률",
+      "tag": "postprocess"
      },
      {
       "text": "y_pred = np.argmax(pred, axis=1)",
@@ -864,8 +864,8 @@
       "tag": null
      },
      {
-      "text": "pred = model.predict(X_test_scaled)  # 확률 또는 예측값",
-      "tag": null
+      "text": "pred = model.predict(X_test_scaled)  # (N, 클래스 수) 확률",
+      "tag": "postprocess"
      },
      {
       "text": "y_pred = np.argmax(pred, axis=1)",
@@ -1017,8 +1017,8 @@
       "tag": null
      },
      {
-      "text": "pred = model.predict(X_test_scaled)  # 확률 또는 예측값",
-      "tag": null
+      "text": "pred = model.predict(X_test_scaled)  # (N, 1) 예측값",
+      "tag": "postprocess"
      },
      {
       "text": "y_pred = pred.flatten()",
@@ -1147,8 +1147,8 @@
       "tag": null
      },
      {
-      "text": "pred = model.predict(X_test_scaled)  # 확률 또는 예측값",
-      "tag": null
+      "text": "pred = model.predict(X_test_scaled)  # (N, 1) 예측값",
+      "tag": "postprocess"
      },
      {
       "text": "y_pred = pred.flatten()",
